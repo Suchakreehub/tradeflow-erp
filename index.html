@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TradeFlow ERP — ระบบจัดการธุรกิจค้าส่ง</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #F4F5F7; color: #1F2937; }
+
+  /* ── Layout ── */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 240px; min-width: 240px; background: #1E1E2E;
+    display: flex; flex-direction: column; padding: 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid #2a2a3e;
+  }
+  .logo-icon {
+    width: 36px; height: 36px; background: #6366F1; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .logo-text { line-height: 1.3; }
+  .logo-text strong { display: block; font-size: 14px; color: #fff; }
+  .logo-text span { font-size: 10px; color: #8B92A5; }
+
+  .nav-section-label {
+    font-size: 9px; font-weight: 600; color: #555870;
+    letter-spacing: .08em; padding: 16px 20px 6px;
+  }
+  .nav { padding: 0 12px; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; color: #8B92A5; margin-bottom: 2px;
+    transition: all .15s;
+  }
+  .nav-item:hover { background: #2a2a3e; color: #C4C8D1; }
+  .nav-item.active { background: #6366F1; color: #fff; font-weight: 600; }
+  .nav-item .nav-icon { width: 16px; text-align: center; font-size: 15px; }
+
+  .sidebar-footer {
+    padding: 12px; border-top: 1px solid #2a2a3e; margin-top: auto;
+  }
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    background: #262636; border-radius: 8px; padding: 10px 12px;
+  }
+  .user-avatar {
+    width: 32px; height: 32px; background: #6366F1; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .user-info strong { display: block; font-size: 12px; color: #fff; }
+  .user-info span { font-size: 10px; color: #8B92A5; }
+
+  /* ── Main area ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    height: 64px; background: #fff; border-bottom: 1px solid #E5E7EB;
+    display: flex; align-items: center; padding: 0 24px; gap: 16px;
+    flex-shrink: 0;
+  }
+  .topbar-title { flex: 1; }
+  .topbar-title h1 { font-size: 18px; font-weight: 600; }
+  .topbar-title p { font-size: 11px; color: #6B7280; margin-top: 1px; }
+
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: #F4F5F7; border-radius: 8px; padding: 6px 12px;
+    font-size: 12px; color: #9CA3AF; width: 220px;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .notif-btn {
+    width: 34px; height: 34px; background: #F4F5F7; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    position: relative; font-size: 15px;
+  }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 8px; height: 8px; background: #EF4444; border-radius: 50%;
+  }
+  .top-avatar {
+    width: 34px; height: 34px; background: #6366F1; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;
+  }
+  .btn-primary {
+    background: #6366F1; color: #fff; border: none;
+    padding: 8px 16px; border-radius: 8px; font-size: 12px;
+    font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: background .15s;
+  }
+  .btn-primary:hover { background: #4F46E5; }
+
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* ── Page screens ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── KPI Cards ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .kpi-card {
+    background: #fff; border-radius: 12px; padding: 20px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 12px 12px 0 0;
+  }
+  .kpi-label { font-size: 11px; font-weight: 500; color: #6B7280; margin-bottom: 8px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #1F2937; margin-bottom: 12px; }
+  .kpi-change { font-size: 11px; font-weight: 500; }
+  .kpi-change .vs { color: #9CA3AF; font-weight: 400; }
+  .up { color: #10B981; }
+  .down { color: #EF4444; }
+
+  /* ── Dashboard grid ── */
+  .dash-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 20px; }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .card-header h3 { font-size: 14px; font-weight: 600; }
+  .card-header a { font-size: 12px; color: #6366F1; text-decoration: none; font-weight: 500; }
+  .card-sub { font-size: 11px; color: #9CA3AF; margin-bottom: 20px; }
+
+  /* ── Bar chart ── */
+  .chart-area { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-top: 8px; }
+  .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .bar {
+    width: 100%; border-radius: 5px 5px 0 0;
+    transition: opacity .15s; cursor: pointer;
+  }
+  .bar:hover { opacity: .8; }
+  .bar-label { font-size: 10px; color: #9CA3AF; }
+
+  /* ── Order list ── */
+  .order-list { display: flex; flex-direction: column; gap: 0; }
+  .order-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid #F3F4F6;
+  }
+  .order-item:last-child { border-bottom: none; }
+  .order-info strong { display: block; font-size: 12px; color: #6366F1; font-weight: 500; }
+  .order-info span { font-size: 11px; color: #9CA3AF; }
+  .order-right { text-align: right; }
+  .order-right strong { display: block; font-size: 12px; font-weight: 600; }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: 10px; font-weight: 500;
+  }
+  .badge-success { background: #D1FAE5; color: #059669; }
+  .badge-primary { background: #E0E7FF; color: #6366F1; }
+  .badge-muted { background: #F3F4F6; color: #6B7280; }
+  .badge-warning { background: #FEF3C7; color: #D97706; }
+  .badge-danger { background: #FEE2E2; color: #DC2626; }
+  .badge-hot { background: #FEE2E2; color: #DC2626; }
+  .badge-warm { background: #FEF3C7; color: #D97706; }
+
+  /* ── CRM Pipeline ── */
+  .pipeline-stats {
+    display: flex; gap: 12px; margin-bottom: 16px;
+  }
+  .pipe-stat {
+    background: #fff; border-radius: 8px; padding: 10px 16px; flex: 1;
+  }
+  .pipe-stat span { display: block; font-size: 10px; color: #9CA3AF; }
+  .pipe-stat strong { font-size: 13px; font-weight: 600; }
+
+  .kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kanban-col { display: flex; flex-direction: column; gap: 10px; }
+  .col-header {
+    background: #fff; border-radius: 10px; padding: 12px 14px;
+    border-left: 4px solid transparent; display: flex;
+    justify-content: space-between; align-items: center;
+  }
+  .col-header-left strong { font-size: 13px; font-weight: 600; display: block; }
+  .col-header-left span { font-size: 10px; color: #9CA3AF; }
+  .col-count {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+  }
+
+  .kanban-card {
+    background: #fff; border-radius: 10px; padding: 14px;
+    border-left: 4px solid transparent; cursor: pointer;
+    transition: box-shadow .15s; position: relative;
+  }
+  .kanban-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+  .kanban-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .kanban-card .person { font-size: 11px; color: #9CA3AF; margin-bottom: 8px; }
+  .kanban-card .deal-val { font-size: 15px; font-weight: 700; color: #1F2937; margin-bottom: 8px; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; }
+  .dots { display: flex; gap: 3px; }
+  .dot { width: 5px; height: 5px; background: #D1D5DB; border-radius: 50%; }
+
+  /* ── Sales Table ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; }
+  .tab {
+    padding: 8px 16px; border-radius: 8px; font-size: 12px;
+    cursor: pointer; color: #6B7280; transition: all .15s; border: none;
+    background: transparent; font-family: inherit;
+  }
+  .tab.active { background: #E0E7FF; color: #6366F1; font-weight: 600; }
+  .tab:hover:not(.active) { background: #F3F4F6; }
+
+  .table-wrap { background: #fff; border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 12px 16px; font-size: 11px; font-weight: 600;
+    color: #6B7280; text-align: left; background: #F9FAFB;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  tbody tr { border-bottom: 1px solid #F3F4F6; transition: background .1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #FAFAFA; }
+  tbody td { padding: 14px 16px; font-size: 12px; }
+  .td-id { color: #6366F1; font-weight: 500; }
+  .td-amount { font-weight: 600; }
+  .action-btn {
+    width: 28px; height: 28px; border-radius: 6px; border: none;
+    background: #F3F4F6; cursor: pointer; font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .1s;
+  }
+  .action-btn:hover { background: #E0E7FF; }
+
+  .table-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-top: 1px solid #F3F4F6;
+    font-size: 12px; color: #6B7280;
+  }
+  .pagination { display: flex; gap: 4px; }
+  .page-btn {
+    width: 30px; height: 30px; border-radius: 6px; border: none;
+    background: #F3F4F6; font-size: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .1s;
+  }
+  .page-btn.active { background: #6366F1; color: #fff; font-weight: 600; }
+  .page-btn:hover:not(.active) { background: #E0E7FF; }
+
+  /* ── Products ── */
+  .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .toolbar-search {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid #E5E7EB; border-radius: 8px;
+    padding: 7px 12px; font-size: 12px; color: #9CA3AF; flex: 1; max-width: 280px;
+  }
+  .toolbar-select {
+    background: #fff; border: 1px solid #E5E7EB; border-radius: 8px;
+    padding: 8px 12px; font-size: 12px; color: #6B7280; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-outline {
+    background: #fff; border: 1px solid #E5E7EB; border-radius: 8px;
+    padding: 8px 14px; font-size: 12px; font-weight: 500; color: #374151;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: background .15s; font-family: inherit;
+  }
+  .btn-outline:hover { background: #F9FAFB; }
+
+  .product-img {
+    width: 36px; height: 36px; background: #F3F4F6; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .stock-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .stock-bar-bg { flex: 1; max-width: 80px; height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden; }
+  .stock-bar-fill { height: 100%; border-radius: 3px; }
+
+  /* ── Import Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.4); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; width: 520px;
+    padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.15);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal-header h2 { font-size: 16px; font-weight: 600; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #9CA3AF; }
+  .drop-zone {
+    border: 2px dashed #C7D2FE; border-radius: 12px; padding: 32px 20px;
+    text-align: center; background: #FAFBFF; margin-bottom: 16px; cursor: pointer;
+    transition: border-color .15s;
+  }
+  .drop-zone:hover { border-color: #6366F1; }
+  .drop-zone .drop-icon { font-size: 32px; margin-bottom: 8px; }
+  .drop-zone p { font-size: 13px; color: #6B7280; }
+  .drop-zone strong { color: #6366F1; }
+  .modal-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #9CA3AF; margin-bottom: 20px; }
+  .modal-meta a { color: #6366F1; text-decoration: none; font-weight: 500; }
+  .col-map { background: #F9FAFB; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; }
+  .col-map p { font-size: 11px; font-weight: 600; color: #6B7280; margin-bottom: 10px; letter-spacing: .05em; }
+  .col-map-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 4px 0; }
+  .col-map-row span { color: #6B7280; }
+  .col-map-row strong { color: #1F2937; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* ── Inventory / Stock ── */
+  .stock-kpi { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+  .stock-kpi-card {
+    background: #fff; border-radius: 12px; padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stock-kpi-icon {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .stock-kpi-val { font-size: 20px; font-weight: 700; }
+  .stock-kpi-label { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+
+  .subtabs { display: flex; gap: 2px; background: #F3F4F6; border-radius: 10px;
+    padding: 4px; margin-bottom: 16px; width: fit-content; }
+  .subtab {
+    padding: 7px 18px; border-radius: 7px; font-size: 12px; font-weight: 500;
+    color: #6B7280; cursor: pointer; border: none; background: transparent; font-family: inherit;
+    transition: all .15s;
+  }
+  .subtab.active { background: #fff; color: #1F2937; font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+  .subscreen { display: none; }
+  .subscreen.active { display: block; }
+
+  /* ── FIFO ── */
+  .fifo-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .fifo-header h3 { font-size: 14px; font-weight: 600; }
+  .fifo-header select { background:#fff; border:1px solid #E5E7EB; border-radius:8px; padding:8px 12px; font-size:12px; font-family:inherit; color:#1F2937; }
+  .fifo-explain {
+    background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 10px;
+    padding: 12px 16px; font-size: 12px; color: #4338CA; margin-bottom: 20px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .fifo-explain strong { display: block; font-weight: 600; margin-bottom: 2px; }
+
+  .fifo-queue-wrap { margin-bottom: 24px; }
+  .fifo-queue-label { font-size: 11px; font-weight: 600; color: #6B7280; letter-spacing: .06em; margin-bottom: 12px; }
+  .fifo-queue { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 8px; }
+  .fifo-arrow { display: flex; align-items: center; padding: 0 6px; color: #9CA3AF; font-size: 18px; flex-shrink: 0; }
+  .fifo-lot {
+    border: 2px solid #E5E7EB; border-radius: 12px; padding: 14px 16px;
+    min-width: 160px; flex-shrink: 0; position: relative; background: #fff;
+    transition: box-shadow .15s;
+  }
+  .fifo-lot:hover { box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+  .fifo-lot.first { border-color: #6366F1; background: #FAFAFF; }
+  .fifo-lot.expiring { border-color: #F59E0B; background: #FFFBEB; }
+  .fifo-lot.expired { border-color: #EF4444; background: #FFF5F5; }
+  .fifo-lot.depleted { border-color: #E5E7EB; background: #F9FAFB; opacity: .6; }
+  .lot-tag {
+    position: absolute; top: -10px; left: 12px;
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; letter-spacing: .04em;
+  }
+  .tag-first { background: #6366F1; color: #fff; }
+  .tag-expiring { background: #F59E0B; color: #fff; }
+  .tag-expired { background: #EF4444; color: #fff; }
+  .tag-next { background: #E5E7EB; color: #6B7280; }
+  .lot-id { font-size: 11px; font-weight: 700; color: #6366F1; margin-bottom: 8px; }
+  .lot-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+  .lot-row span { color: #9CA3AF; }
+  .lot-row strong { color: #1F2937; }
+  .lot-progress-bg { height: 5px; background: #F3F4F6; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .lot-progress-fill { height: 100%; border-radius: 3px; }
+  .lot-progress-label { display: flex; justify-content: space-between; font-size: 10px; color: #9CA3AF; margin-top: 3px; }
+
+  .fifo-cost-box {
+    background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px;
+    padding: 14px 18px; display: flex; gap: 32px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .fifo-cost-item span { display: block; font-size: 11px; color: #6B7280; margin-bottom: 2px; }
+  .fifo-cost-item strong { font-size: 15px; font-weight: 700; color: #059669; }
+  .fifo-cost-item.warn strong { color: #D97706; }
+  .fifo-cost-item.normal strong { color: #1F2937; }
+
+  .adj-form {
+    background: #fff; border-radius: 12px; padding: 24px; max-width: 560px;
+  }
+  .adj-form h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .adj-form p { font-size: 12px; color: #9CA3AF; margin-bottom: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 11px; font-weight: 600; color: #374151; }
+  .form-group select, .form-group input {
+    background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px;
+    padding: 9px 12px; font-size: 12px; font-family: inherit; color: #1F2937;
+  }
+  .form-group select:focus, .form-group input:focus {
+    outline: none; border-color: #6366F1; background: #fff;
+  }
+  .form-group textarea {
+    background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px;
+    padding: 9px 12px; font-size: 12px; font-family: inherit; resize: none; height: 70px;
+  }
+  .adj-preview {
+    background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px;
+    padding: 12px 16px; font-size: 12px; color: #166534; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── Product Detail Drawer ── */
+  .drawer-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.25); z-index: 200;
+  }
+  .drawer-overlay.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; right: -520px; width: 520px; height: 100vh;
+    background: #fff; z-index: 201; box-shadow: -8px 0 32px rgba(0,0,0,.12);
+    display: flex; flex-direction: column;
+    transition: right .28s cubic-bezier(.4,0,.2,1);
+    overflow: hidden;
+  }
+  .drawer.open { right: 0; }
+
+  .drawer-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 20px 24px; border-bottom: 1px solid #F3F4F6; flex-shrink: 0;
+  }
+  .drawer-icon {
+    width: 48px; height: 48px; background: #F3F4F6; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+  }
+  .drawer-head-info { flex: 1; min-width: 0; }
+  .drawer-head-info h2 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+  .drawer-head-info span { font-size: 12px; color: #9CA3AF; }
+  .drawer-close {
+    width: 32px; height: 32px; border-radius: 8px; border: none;
+    background: #F3F4F6; cursor: pointer; font-size: 16px; display: flex;
+    align-items: center; justify-content: center; color: #6B7280; flex-shrink: 0;
+  }
+  .drawer-close:hover { background: #E5E7EB; }
+
+  .drawer-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+  .drawer-kpis { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 20px; }
+  .drawer-kpi {
+    background: #F9FAFB; border-radius: 10px; padding: 12px 14px;
+    border: 1px solid #F3F4F6;
+  }
+  .drawer-kpi span { display: block; font-size: 10px; color: #9CA3AF; margin-bottom: 3px; }
+  .drawer-kpi strong { font-size: 18px; font-weight: 700; }
+
+  .drawer-section { margin-bottom: 20px; }
+  .drawer-section-title {
+    font-size: 11px; font-weight: 600; color: #9CA3AF; letter-spacing: .06em;
+    margin-bottom: 10px; text-transform: uppercase;
+  }
+  .drawer-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .drawer-info-item { background: #F9FAFB; border-radius: 8px; padding: 10px 12px; }
+  .drawer-info-item span { display: block; font-size: 10px; color: #9CA3AF; margin-bottom: 2px; }
+  .drawer-info-item strong { font-size: 13px; font-weight: 600; }
+
+  .mini-lot {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid #F3F4F6;
+  }
+  .mini-lot:last-child { border-bottom: none; }
+  .mini-lot-bar { flex: 1; }
+  .mini-lot-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
+  .mini-lot-head strong { color: #1F2937; }
+  .mini-lot-head span { color: #9CA3AF; }
+  .mini-lot-bg { height: 5px; background: #F3F4F6; border-radius: 3px; overflow: hidden; }
+  .mini-lot-fill { height: 100%; border-radius: 3px; }
+
+  .mini-move {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid #F3F4F6; font-size: 12px;
+  }
+  .mini-move:last-child { border-bottom: none; }
+  .mini-move-icon { width: 28px; height: 28px; border-radius: 8px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+
+  .drawer-actions { display: flex; gap: 8px; padding: 16px 24px; border-top: 1px solid #F3F4F6; flex-shrink: 0; }
+  .drawer-actions .btn-primary { flex: 1; justify-content: center; }
+  .drawer-actions .btn-outline { flex: 1; justify-content: center; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 2px; }
+
+  /* ── Warehouse Locations ── */
+  .loc-kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+  .loc-kpi-card { background:#fff; border-radius:12px; padding:13px 15px; border:1px solid #E5E7EB; display:flex; align-items:center; gap:12px; }
+  .loc-kpi-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .loc-kpi-val { font-size:20px; font-weight:700; line-height:1.1; }
+  .loc-kpi-label { font-size:11px; color:#9CA3AF; margin-top:2px; }
+
+  .loc-flow-wrap { background:#fff; border-radius:12px; border:1px solid #E5E7EB; padding:14px 18px; margin-bottom:18px; }
+  .loc-flow-title { font-size:11px; font-weight:600; color:#9CA3AF; letter-spacing:.06em; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+  .loc-flow { display:flex; align-items:center; }
+  .loc-flow-node { display:flex; flex-direction:column; align-items:center; gap:4px; flex-shrink:0; }
+  .loc-flow-box { padding:7px 12px; border-radius:9px; font-size:11px; font-weight:600; text-align:center; min-width:72px; line-height:1.4; }
+  .loc-flow-box.ext { background:#F9FAFB; border:2px dashed #D1D5DB; color:#6B7280; }
+  .loc-flow-box.internal { background:#EEF2FF; border:2px solid #6366F1; color:#4338CA; }
+  .loc-flow-box.transit { background:#FFFBEB; border:2px solid #F59E0B; color:#92400E; }
+  .loc-flow-count { font-size:10px; color:#9CA3AF; }
+  .loc-flow-arrow-wrap { display:flex; flex-direction:column; align-items:center; gap:1px; padding:0 6px; flex-shrink:0; }
+  .loc-flow-arrow-line { color:#D1D5DB; font-size:18px; line-height:1; }
+  .loc-flow-arrow-label { font-size:9px; color:#6366F1; font-weight:600; white-space:nowrap; }
+  .loc-flow-zones-col { display:flex; flex-direction:column; gap:4px; }
+  .loc-flow-zone-row { display:flex; gap:4px; }
+
+  .loc-zones-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:14px; }
+  .loc-zone-card { background:#fff; border-radius:12px; border:1px solid #E5E7EB; overflow:hidden; }
+  .loc-zone-head { display:flex; align-items:center; gap:7px; padding:10px 13px; font-size:13px; font-weight:700; border-bottom:1px solid #F3F4F6; }
+  .loc-zone-head-right { margin-left:auto; font-size:10px; font-weight:400; color:#9CA3AF; }
+  .loc-bins-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px; }
+  .loc-bin { border-radius:8px; padding:9px 10px 7px; border:1.5px solid transparent; transition:all .15s; }
+  .loc-bin.occupied { background:#F0FDF4; border-color:#86EFAC; cursor:pointer; }
+  .loc-bin.occupied:hover { border-color:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.1); }
+  .loc-bin.warning { background:#FFFBEB; border-color:#FCD34D; cursor:pointer; }
+  .loc-bin.warning:hover { border-color:#F59E0B; box-shadow:0 0 0 3px rgba(245,158,11,.1); }
+  .loc-bin.empty { background:#F9FAFB; border-color:#F3F4F6; }
+  .loc-bin-id { font-size:9px; font-weight:700; color:#9CA3AF; letter-spacing:.05em; margin-bottom:3px; }
+  .loc-bin-product { font-size:11px; font-weight:600; color:#1F2937; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }
+  .loc-bin-meta { font-size:10px; color:#9CA3AF; display:flex; justify-content:space-between; margin-bottom:4px; }
+  .loc-bin-bar-bg { height:3px; background:#E5E7EB; border-radius:2px; }
+  .loc-bin-bar-fill { height:3px; border-radius:2px; }
+
+  .loc-special-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+  .loc-special-card { background:#fff; border-radius:10px; border:1px solid #E5E7EB; padding:11px 13px; display:flex; align-items:center; gap:10px; }
+  .loc-special-icon { width:36px; height:36px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .loc-special-name { font-size:12px; font-weight:600; }
+  .loc-special-path { font-size:10px; color:#9CA3AF; font-family:monospace; }
+  .loc-special-count { margin-left:auto; font-size:20px; font-weight:700; }
+
+  .loc-section-label { font-size:11px; font-weight:600; color:#9CA3AF; letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+  .loc-txn-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 7px; border-radius:5px; white-space:nowrap; }
+  .loc-txn-chip.ext { background:#F3F4F6; color:#6B7280; }
+  .loc-txn-chip.wh { background:#EEF2FF; color:#4338CA; }
+  .loc-txn-chip.adj { background:#F5F3FF; color:#7C3AED; }
+  .loc-txn-arrow { color:#9CA3AF; font-size:13px; padding:0 3px; }
+  .txn-type-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">TF</div>
+      <div class="logo-text">
+        <strong>TradeFlow ERP</strong>
+        <span>ระบบจัดการธุรกิจค้าส่ง</span>
+      </div>
+    </div>
+    <div class="nav-section-label">เมนูหลัก</div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="showScreen('dashboard', this)">
+        <span class="nav-icon">◉</span> แดชบอร์ด
+      </div>
+      <div class="nav-item" onclick="showScreen('crm', this)">
+        <span class="nav-icon">👥</span> ลูกค้าเป้าหมาย
+      </div>
+      <div class="nav-item" onclick="showScreen('sales', this)">
+        <span class="nav-icon">🧾</span> ใบสั่งขาย
+      </div>
+      <div class="nav-item" onclick="showScreen('products', this)">
+        <span class="nav-icon">🏷</span> สินค้า
+      </div>
+      <div class="nav-item" onclick="showScreen('inventory', this)">
+        <span class="nav-icon">📦</span> คลังสินค้า
+      </div>
+      <div class="nav-item" onclick="showScreen('purchase', this)">
+        <span class="nav-icon">🛒</span> ฝ่ายจัดซื้อ
+      </div>
+      <div class="nav-item" onclick="showScreen('reports', this)">
+        <span class="nav-icon">📊</span> รายงาน
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">ส</div>
+        <div class="user-info">
+          <strong>สมชาย ภักดีสุข</strong>
+          <span>ผู้จัดการทั่วไป</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="page-title">แดชบอร์ด</h1>
+        <p id="page-date">วันเสาร์ที่ 24 พฤษภาคม 2569</p>
+      </div>
+      <div class="search-box">🔍 &nbsp;ค้นหา...</div>
+      <div class="topbar-actions">
+        <div class="notif-btn">🔔<span class="notif-dot"></span></div>
+        <div class="top-avatar" style="font-size:11px">ส</div>
+        <button class="btn-primary" id="topbar-cta" onclick="handleCTA()">+ สร้างใบสั่งขาย</button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="screen active" id="screen-dashboard">
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-accent" style="background:#6366F1"></div>
+            <div class="kpi-label">ยอดขายเดือนนี้ (รวม VAT)</div>
+            <div class="kpi-value">฿2,847,500</div>
+            <div class="kpi-change up">+12.5% ↑ <span class="vs">เทียบเดือนก่อน</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-accent" style="background:#10B981"></div>
+            <div class="kpi-label">ลูกค้าเป้าหมายที่ดำเนินอยู่</div>
+            <div class="kpi-value">22 ราย</div>
+            <div class="kpi-change up">+8.2% ↑ <span class="vs">เทียบเดือนก่อน</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-accent" style="background:#F59E0B"></div>
+            <div class="kpi-label">ใบสั่งขายทั้งหมด</div>
+            <div class="kpi-value">156 ใบ</div>
+            <div class="kpi-change down">−3.1% ↓ <span class="vs">เทียบเดือนก่อน</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-accent" style="background:#8B5CF6"></div>
+            <div class="kpi-label">ลูกค้าทั้งหมด</div>
+            <div class="kpi-value">1,024 ราย</div>
+            <div class="kpi-change up">+5.7% ↑ <span class="vs">เทียบเดือนก่อน</span></div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <!-- Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>ยอดขายรายเดือน</h3>
+                <p class="card-sub">มกราคม–มิถุนายน 2569 (รวม VAT)</p>
+              </div>
+              <span style="background:#E0E7FF;color:#6366F1;font-size:10px;font-weight:600;padding:4px 10px;border-radius:999px;">Monthly</span>
+            </div>
+            <div class="chart-area" id="chart"></div>
+          </div>
+
+          <!-- Recent Orders -->
+          <div class="card">
+            <div class="card-header">
+              <h3>ใบสั่งขายล่าสุด</h3>
+              <a href="#" onclick="showScreen('sales', document.querySelectorAll('.nav-item')[2])">ดูทั้งหมด →</a>
+            </div>
+            <p class="card-sub">4 รายการล่าสุด</p>
+            <div class="order-list">
+              <div class="order-item">
+                <div class="order-info"><strong>#SO-2569-0128</strong><span>หจก.สมชายการค้า (โคราช)</span></div>
+                <div class="order-right"><strong>฿45,150</strong><span class="badge badge-success" style="margin-top:4px;display:block">จัดส่งแล้ว</span></div>
+              </div>
+              <div class="order-item">
+                <div class="order-info"><strong>#SO-2569-0127</strong><span>บจก.อาหารไทย จำกัด</span></div>
+                <div class="order-right"><strong>฿18,718</strong><span class="badge badge-primary" style="margin-top:4px;display:block">ยืนยันแล้ว</span></div>
+              </div>
+              <div class="order-item">
+                <div class="order-info"><strong>#SO-2569-0126</strong><span>ร้านวิไลพาณิชย์ (เชียงใหม่)</span></div>
+                <div class="order-right"><strong>฿32,240</strong><span class="badge badge-muted" style="margin-top:4px;display:block">ร่าง</span></div>
+              </div>
+              <div class="order-item">
+                <div class="order-info"><strong>#SO-2569-0125</strong><span>หจก.เจริญทรัพย์พาณิชย์</span></div>
+                <div class="order-right"><strong>฿67,914</strong><span class="badge badge-success" style="margin-top:4px;display:block">จัดส่งแล้ว</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CRM ── -->
+      <div class="screen" id="screen-crm">
+        <div class="pipeline-stats">
+          <div class="pipe-stat"><span>ลูกค้าเป้าหมายทั้งหมด</span><strong style="color:#1F2937">22 ราย</strong></div>
+          <div class="pipe-stat"><span>มูลค่า Pipeline รวม</span><strong style="color:#6366F1">฿1,850,000</strong></div>
+          <div class="pipe-stat"><span>อัตราปิดดีล</span><strong style="color:#10B981">27%</strong></div>
+          <div class="pipe-stat"><span>มูลค่าเฉลี่ยต่อดีล</span><strong style="color:#F59E0B">฿184,000</strong></div>
+        </div>
+
+        <div class="kanban">
+          <!-- ติดต่อใหม่ -->
+          <div class="kanban-col">
+            <div class="col-header" style="border-left-color:#6B7280">
+              <div class="col-header-left"><strong>ติดต่อใหม่</strong><span>8 ราย • ฿405K</span></div>
+              <div class="col-count" style="background:#F3F4F6;color:#6B7280">8</div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#6B7280">
+              <h4>มินิมาร์ท ชัยพร (บึงกุ่ม)</h4>
+              <div class="person">คุณอรอนงค์ ดาวเรือง · 085-234-5678</div>
+              <div class="deal-val">฿120,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-hot">ร้อนแรง</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#6B7280">
+              <h4>ร้านสหกรณ์ อ.เมือง นครปฐม</h4>
+              <div class="person">คุณประสิทธิ์ มั่นคง · 081-456-7890</div>
+              <div class="deal-val">฿85,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-warm">พอใจ</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#6B7280">
+              <h4>โลตัส สาขาลำปาง</h4>
+              <div class="person">คุณนิภา เจริญสุข · 089-789-0123</div>
+              <div class="deal-val">฿200,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-hot">ร้อนแรง</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+          </div>
+
+          <!-- คัดกรองแล้ว -->
+          <div class="kanban-col">
+            <div class="col-header" style="border-left-color:#6366F1">
+              <div class="col-header-left"><strong>คัดกรองแล้ว</strong><span>5 ราย • ฿560K</span></div>
+              <div class="col-count" style="background:#E0E7FF;color:#6366F1">5</div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#6366F1">
+              <h4>หจก.ธนาการค้า (สุราษฎร์ธานี)</h4>
+              <div class="person">คุณธนวัฒน์ สุขใจ · 077-234-5678</div>
+              <div class="deal-val">฿340,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-hot">ร้อนแรง</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#6366F1">
+              <h4>ซุปเปอร์มาร์เก็ต มหาชัย</h4>
+              <div class="person">คุณสุนีย์ แก้วใส · 034-567-8901</div>
+              <div class="deal-val">฿95,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-warm">พอใจ</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+          </div>
+
+          <!-- ส่งใบเสนอราคา -->
+          <div class="kanban-col">
+            <div class="col-header" style="border-left-color:#F59E0B">
+              <div class="col-header-left"><strong>ส่งใบเสนอราคาแล้ว</strong><span>3 ราย • ฿885K</span></div>
+              <div class="col-count" style="background:#FEF3C7;color:#D97706">3</div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#F59E0B">
+              <h4>บจก.ไทยฟู้ดดิสทริบิวชั่น จำกัด</h4>
+              <div class="person">คุณชลิดา อรุณรัตน์ · 02-234-5678</div>
+              <div class="deal-val">฿560,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-hot">ร้อนแรง</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#F59E0B">
+              <h4>ร้าน Top Daily สาขาอุดรธานี</h4>
+              <div class="person">คุณพงษ์ศักดิ์ ใจดี · 042-345-6789</div>
+              <div class="deal-val">฿325,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-warm">พอใจ</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+          </div>
+
+          <!-- ปิดดีลแล้ว -->
+          <div class="kanban-col">
+            <div class="col-header" style="border-left-color:#10B981">
+              <div class="col-header-left"><strong>ปิดดีลแล้ว</strong><span>6 ราย • ฿495K</span></div>
+              <div class="col-count" style="background:#D1FAE5;color:#059669">6</div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#10B981">
+              <h4>หจก.สมชายการค้า (โคราช)</h4>
+              <div class="person">คุณศุภกร วงศ์ดี · 044-234-5678</div>
+              <div class="deal-val">฿280,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-success">ปิดดีล ✓</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+            <div class="kanban-card" style="border-left-color:#10B981">
+              <h4>ร้านวิไลพาณิชย์ (เชียงใหม่)</h4>
+              <div class="person">คุณพิมพ์ใจ วิไล · 053-456-7890</div>
+              <div class="deal-val">฿145,000/เดือน</div>
+              <div class="card-footer"><span class="badge badge-success">ปิดดีล ✓</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SALES ── -->
+      <div class="screen" id="screen-sales">
+        <div class="tabs">
+          <button class="tab active" onclick="setTab(this)">ทั้งหมด</button>
+          <button class="tab" onclick="setTab(this)">ร่าง</button>
+          <button class="tab" onclick="setTab(this)">ยืนยันแล้ว</button>
+          <button class="tab" onclick="setTab(this)">จัดส่งแล้ว</button>
+          <button class="tab" onclick="setTab(this)">ยกเลิก</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>เลขที่ใบสั่งขาย</th><th>ลูกค้า</th><th>วันที่</th>
+                <th>รายการ</th><th>ยอดก่อน VAT</th><th>VAT 7%</th><th>ยอดรวม</th><th>เทอม</th><th>สถานะ</th><th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-id">SO-2569-0128</td><td>หจก.สมชายการค้า (โคราช)</td><td>24 พ.ค. 2569</td><td>3 รายการ</td><td>฿42,200</td><td style="color:#6B7280">฿2,954</td><td class="td-amount">฿45,154</td><td><span style="font-size:11px;color:#6B7280">เครดิต 30 วัน</span></td><td><span class="badge badge-primary">ยืนยันแล้ว</span></td><td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td></tr>
+              <tr><td class="td-id">SO-2569-0127</td><td>บจก.อาหารไทย จำกัด</td><td>23 พ.ค. 2569</td><td>1 รายการ</td><td>฿17,500</td><td style="color:#6B7280">฿1,225</td><td class="td-amount">฿18,725</td><td><span style="font-size:11px;color:#6B7280">เงินสด</span></td><td><span class="badge badge-success">จัดส่งแล้ว</span></td><td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td></tr>
+              <tr><td class="td-id">SO-2569-0126</td><td>ร้านวิไลพาณิชย์ (เชียงใหม่)</td><td>22 พ.ค. 2569</td><td>5 รายการ</td><td>฿30,100</td><td style="color:#6B7280">฿2,107</td><td class="td-amount">฿32,207</td><td><span style="font-size:11px;color:#6B7280">เครดิต 30 วัน</span></td><td><span class="badge badge-success">จัดส่งแล้ว</span></td><td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td></tr>
+              <tr><td class="td-id">SO-2569-0125</td><td>หจก.เจริญทรัพย์พาณิชย์</td><td>21 พ.ค. 2569</td><td>10 รายการ</td><td>฿62,800</td><td style="color:#6B7280">฿4,396</td><td class="td-amount">฿67,196</td><td><span style="font-size:11px;color:#6B7280">ร่าง</span></td><td><span class="badge badge-muted">ร่าง</span></td><td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td></tr>
+              <tr><td class="td-id">SO-2569-0124</td><td>ร้านธนาพาณิชย์ (สุราษฎร์ฯ)</td><td>20 พ.ค. 2569</td><td>3 รายการ</td><td>฿26,636</td><td style="color:#6B7280">฿1,864</td><td class="td-amount">฿28,500</td><td><span style="font-size:11px;color:#6B7280">เครดิต 60 วัน</span></td><td><span class="badge badge-danger">ยกเลิก</span></td><td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td></tr>
+              <tr><td class="td-id">SO-2569-0123</td><td>สหกรณ์การเกษตร อ.เมือง</td><td>19 พ.ค. 2569</td><td>2 รายการ</td><td>฿14,019</td><td style="color:#6B7280">฿981</td><td class="td-amount">฿15,000</td><td><span style="font-size:11px;color:#6B7280">เงินสด</span></td><td><span class="badge badge-success">จัดส่งแล้ว</span></td><td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td></tr>
+              <tr><td class="td-id">SO-2569-0122</td><td>ซุปเปอร์มาร์เก็ต มหาชัย</td><td>18 พ.ค. 2569</td><td>7 รายการ</td><td>฿51,215</td><td style="color:#6B7280">฿3,585</td><td class="td-amount">฿54,800</td><td><span style="font-size:11px;color:#6B7280">เครดิต 30 วัน</span></td><td><span class="badge badge-primary">ยืนยันแล้ว</span></td><td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td></tr>
+              <tr><td class="td-id">SO-2569-0121</td><td>โลตัส สาขาลำปาง</td><td>17 พ.ค. 2569</td><td>4 รายการ</td><td>฿37,009</td><td style="color:#6B7280">฿2,591</td><td class="td-amount">฿39,600</td><td><span style="font-size:11px;color:#6B7280">เครดิต 30 วัน</span></td><td><span class="badge badge-success">จัดส่งแล้ว</span></td><td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td></tr>
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <span>แสดง 1–8 จาก 156 ใบสั่งขาย</span>
+            <div class="pagination">
+              <button class="page-btn">‹</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+              <button class="page-btn">3</button>
+              <button class="page-btn">…</button>
+              <button class="page-btn">20</button>
+              <button class="page-btn">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PRODUCTS ── -->
+      <div class="screen" id="screen-products">
+        <div class="toolbar">
+          <div class="toolbar-search">🔍 &nbsp;ค้นหาสินค้า / รหัส...</div>
+          <select class="toolbar-select">
+            <option>ทุกหมวดหมู่</option>
+            <option>เครื่องดื่ม</option>
+            <option>น้ำมันพืช</option>
+            <option>ข้าวสาร</option>
+            <option>เครื่องปรุงรส</option>
+            <option>ของใช้ในครัวเรือน</option>
+          </select>
+          <select class="toolbar-select">
+            <option>ทุกสถานะ</option>
+            <option>ใช้งาน</option>
+            <option>ไม่ใช้งาน</option>
+          </select>
+          <div style="flex:1"></div>
+          <button class="btn-outline" onclick="document.getElementById('import-modal').classList.add('open')">
+            📥 Import CSV
+          </button>
+          <button class="btn-primary">+ Add Product</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:44px"></th>
+                <th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>หมวดหมู่</th>
+                <th>ราคาขาย/หน่วย</th><th>ต้นทุน/หน่วย</th><th>คงเหลือ</th><th>สถานะ</th><th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="product-img">💧</div></td>
+                <td class="td-id">PRD-001</td>
+                <td><strong style="font-size:12px">น้ำดื่มสิงห์ 600ml</strong><br><span style="font-size:10px;color:#9CA3AF">บรรจุ 24 ขวด/ลัง</span></td>
+                <td>เครื่องดื่ม</td><td>฿168/ลัง</td><td>฿132/ลัง</td>
+                <td><div class="stock-bar-wrap"><span style="font-size:12px;font-weight:600;min-width:36px">240 ลัง</span><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:80%;background:#10B981"></div></div></div></td>
+                <td><span class="badge badge-success">ใช้งาน</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn">✏️</button> <button class="action-btn" style="color:#EF4444">🗑</button></td>
+              </tr>
+              <tr>
+                <td><div class="product-img">🫙</div></td>
+                <td class="td-id">PRD-002</td>
+                <td><strong style="font-size:12px">น้ำมันพืชกุ๊ก 1L</strong><br><span style="font-size:10px;color:#9CA3AF">บรรจุ 12 ขวด/กล่อง</span></td>
+                <td>น้ำมันพืช</td><td>฿540/กล่อง</td><td>฿430/กล่อง</td>
+                <td><div class="stock-bar-wrap"><span style="font-size:12px;font-weight:600;min-width:36px">18 กล่อง</span><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:18%;background:#F59E0B"></div></div></div></td>
+                <td><span class="badge badge-warning">ใกล้หมด</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn">✏️</button> <button class="action-btn" style="color:#EF4444">🗑</button></td>
+              </tr>
+              <tr>
+                <td><div class="product-img">🌾</div></td>
+                <td class="td-id">PRD-003</td>
+                <td><strong style="font-size:12px">ข้าวสารหอมมะลิ 5 กก.</strong><br><span style="font-size:10px;color:#9CA3AF">ตราฉัตร (กระสอบ 5 ถุง)</span></td>
+                <td>ข้าวสาร</td><td>฿185/ถุง</td><td>฿148/ถุง</td>
+                <td><div class="stock-bar-wrap"><span style="font-size:12px;font-weight:600;min-width:36px">320 ถุง</span><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:100%;background:#10B981"></div></div></div></td>
+                <td><span class="badge badge-success">ใช้งาน</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn">✏️</button> <button class="action-btn" style="color:#EF4444">🗑</button></td>
+              </tr>
+              <tr>
+                <td><div class="product-img">🥛</div></td>
+                <td class="td-id">PRD-004</td>
+                <td><strong style="font-size:12px">โอวัลตินผง 400g</strong><br><span style="font-size:10px;color:#9CA3AF">บรรจุ 12 กล่อง/ลัง</span></td>
+                <td>เครื่องดื่ม</td><td>฿920/ลัง</td><td>฿750/ลัง</td>
+                <td><div class="stock-bar-wrap"><span style="font-size:12px;font-weight:600;min-width:36px">0 ลัง</span><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:2%;background:#EF4444"></div></div></div></td>
+                <td><span class="badge badge-danger">สินค้าหมด</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn">✏️</button> <button class="action-btn" style="color:#EF4444">🗑</button></td>
+              </tr>
+              <tr>
+                <td><div class="product-img">🥚</div></td>
+                <td class="td-id">PRD-005</td>
+                <td><strong style="font-size:12px">ไข่ไก่เบอร์ 2 (30 ฟอง)</strong><br><span style="font-size:10px;color:#9CA3AF">ฟาร์มเจริญ — 1 แผง</span></td>
+                <td>ไข่ไก่</td><td>฿135/แผง</td><td>฿108/แผง</td>
+                <td><div class="stock-bar-wrap"><span style="font-size:12px;font-weight:600;min-width:36px">85 แผง</span><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:70%;background:#10B981"></div></div></div></td>
+                <td><span class="badge badge-success">ใช้งาน</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn">✏️</button> <button class="action-btn" style="color:#EF4444">🗑</button></td>
+              </tr>
+              <tr>
+                <td><div class="product-img">🍶</div></td>
+                <td class="td-id">PRD-006</td>
+                <td><strong style="font-size:12px">น้ำปลาทิพรส 700ml</strong><br><span style="font-size:10px;color:#9CA3AF">บรรจุ 12 ขวด/แพ็ก</span></td>
+                <td>เครื่องปรุงรส</td><td>฿480/แพ็ก</td><td>฿378/แพ็ก</td>
+                <td><div class="stock-bar-wrap"><span style="font-size:12px;font-weight:600;min-width:36px">12 แพ็ก</span><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:12%;background:#F59E0B"></div></div></div></td>
+                <td><span class="badge badge-warning">ใกล้หมด</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn">✏️</button> <button class="action-btn" style="color:#EF4444">🗑</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <span>แสดง 1–6 จาก 42 รายการสินค้า</span>
+            <div class="pagination">
+              <button class="page-btn">‹</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+              <button class="page-btn">3</button>
+              <button class="page-btn">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── INVENTORY ── -->
+      <div class="screen" id="screen-inventory">
+        <div class="stock-kpi">
+          <div class="stock-kpi-card">
+            <div class="stock-kpi-icon" style="background:#EEF2FF">📦</div>
+            <div><div class="stock-kpi-val">42</div><div class="stock-kpi-label">รายการสินค้าทั้งหมด</div></div>
+          </div>
+          <div class="stock-kpi-card">
+            <div class="stock-kpi-icon" style="background:#FEF3C7">⚠️</div>
+            <div><div class="stock-kpi-val" style="color:#D97706">8</div><div class="stock-kpi-label">สินค้าใกล้หมด</div></div>
+          </div>
+          <div class="stock-kpi-card">
+            <div class="stock-kpi-icon" style="background:#FEE2E2">🚫</div>
+            <div><div class="stock-kpi-val" style="color:#DC2626">3</div><div class="stock-kpi-label">สินค้าหมดสต็อก</div></div>
+          </div>
+          <div class="stock-kpi-card">
+            <div class="stock-kpi-icon" style="background:#D1FAE5">💰</div>
+            <div><div class="stock-kpi-val" style="color:#059669">฿4.2M</div><div class="stock-kpi-label">มูลค่าสต็อกรวม</div></div>
+          </div>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" onclick="setSubtab(this,'stock-overview')">ภาพรวม Stock</button>
+          <button class="subtab" onclick="setSubtab(this,'stock-movements')">ประวัติการเคลื่อนไหว</button>
+          <button class="subtab" onclick="setSubtab(this,'stock-fifo')">ล็อตสินค้า (FIFO)</button>
+          <button class="subtab" onclick="setSubtab(this,'stock-locations');renderLocations()">ตำแหน่งคลัง</button>
+          <button class="subtab" onclick="setSubtab(this,'stock-adjustment')">ปรับยอด Stock</button>
+        </div>
+
+        <!-- Stock Overview -->
+        <div class="subscreen active" id="subscreen-stock-overview">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>สินค้า</th><th>รหัส</th><th>หมวดหมู่</th><th>คงเหลือ</th><th>จองแล้ว</th><th>พร้อมขาย</th><th>ขั้นต่ำ</th><th>สถานะ</th><th>ปรับยอด</th></tr>
+              </thead>
+              <tbody>
+                <tr style="cursor:pointer" onclick="openDrawer('prd-001')">
+                  <td><div style="display:flex;align-items:center;gap:8px"><div class="product-img" style="width:28px;height:28px;font-size:14px">💧</div><strong style="font-size:12px">น้ำดื่มสิงห์ 600ml</strong></div></td>
+                  <td class="td-id">PRD-001</td><td>เครื่องดื่ม</td>
+                  <td><strong>240 ลัง</strong></td><td style="color:#6B7280">40 ลัง</td><td><strong style="color:#10B981">200 ลัง</strong></td><td>50 ลัง</td>
+                  <td><span class="badge badge-success">ปกติ</span></td>
+                  <td><button class="action-btn" onclick="event.stopPropagation();setSubtab(document.querySelectorAll('.subtab')[2],'stock-adjustment')">⚙️</button></td>
+                </tr>
+                <tr style="cursor:pointer" onclick="openDrawer('prd-002')">
+                  <td><div style="display:flex;align-items:center;gap:8px"><div class="product-img" style="width:28px;height:28px;font-size:14px">🫙</div><strong style="font-size:12px">น้ำมันพืชกุ๊ก 1L</strong></div></td>
+                  <td class="td-id">PRD-002</td><td>น้ำมันพืช</td>
+                  <td><strong>18 กล่อง</strong></td><td style="color:#6B7280">5 กล่อง</td><td><strong style="color:#F59E0B">13 กล่อง</strong></td><td>30 กล่อง</td>
+                  <td><span class="badge badge-warning">ใกล้หมด</span></td>
+                  <td><button class="action-btn" onclick="event.stopPropagation()">⚙️</button></td>
+                </tr>
+                <tr style="cursor:pointer" onclick="openDrawer('prd-003')">
+                  <td><div style="display:flex;align-items:center;gap:8px"><div class="product-img" style="width:28px;height:28px;font-size:14px">🌾</div><strong style="font-size:12px">ข้าวสารหอมมะลิ 5 กก.</strong></div></td>
+                  <td class="td-id">PRD-003</td><td>ข้าวสาร</td>
+                  <td><strong>320 ถุง</strong></td><td style="color:#6B7280">60 ถุง</td><td><strong style="color:#10B981">260 ถุง</strong></td><td>100 ถุง</td>
+                  <td><span class="badge badge-success">ปกติ</span></td>
+                  <td><button class="action-btn" onclick="event.stopPropagation()">⚙️</button></td>
+                </tr>
+                <tr style="cursor:pointer" onclick="openDrawer('prd-004')">
+                  <td><div style="display:flex;align-items:center;gap:8px"><div class="product-img" style="width:28px;height:28px;font-size:14px">🥛</div><strong style="font-size:12px">โอวัลตินผง 400g</strong></div></td>
+                  <td class="td-id">PRD-004</td><td>เครื่องดื่ม</td>
+                  <td><strong>0 ลัง</strong></td><td style="color:#6B7280">0 ลัง</td><td><strong style="color:#DC2626">0 ลัง</strong></td><td>20 ลัง</td>
+                  <td><span class="badge badge-danger">สินค้าหมด</span></td>
+                  <td><button class="action-btn" onclick="event.stopPropagation()">⚙️</button></td>
+                </tr>
+                <tr style="cursor:pointer" onclick="openDrawer('prd-005')">
+                  <td><div style="display:flex;align-items:center;gap:8px"><div class="product-img" style="width:28px;height:28px;font-size:14px">🥚</div><strong style="font-size:12px">ไข่ไก่เบอร์ 2 (30 ฟอง)</strong></div></td>
+                  <td class="td-id">PRD-005</td><td>ไข่ไก่</td>
+                  <td><strong>85 แผง</strong></td><td style="color:#6B7280">10 แผง</td><td><strong style="color:#10B981">75 แผง</strong></td><td>30 แผง</td>
+                  <td><span class="badge badge-success">ปกติ</span></td>
+                  <td><button class="action-btn" onclick="event.stopPropagation()">⚙️</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stock Movements -->
+        <div class="subscreen" id="subscreen-stock-movements">
+          <div class="toolbar" style="margin-bottom:12px">
+            <div class="toolbar-search">🔍 &nbsp;ค้นหา...</div>
+            <select class="toolbar-select"><option>ทุกประเภท</option><option>Receive (IN)</option><option>Delivery (OUT)</option><option>Adjustment</option></select>
+            <select class="toolbar-select"><option>ทุกสินค้า</option><option>PRD-001</option><option>PRD-002</option></select>
+            <div style="flex:1"></div>
+            <button class="btn-outline">📤 Export</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>วันที่</th><th>ประเภท</th><th>สินค้า / ล็อต</th><th>จาก</th><th style="width:16px"></th><th>ไป</th><th>จำนวน</th><th>Before→After</th><th>อ้างอิง</th><th>โดย</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="color:#6B7280;font-size:11px">24 พ.ค. 69 14:32</td>
+                  <td><span class="badge badge-success">รับเข้า</span></td>
+                  <td><strong style="font-size:12px">น้ำดื่มสิงห์ 600ml</strong><br><span style="font-size:10px;color:#9CA3AF">LOT-2569-045</span></td>
+                  <td><span class="loc-txn-chip ext">Vendor</span></td>
+                  <td class="loc-txn-arrow">→</td>
+                  <td><span class="loc-txn-chip wh">WH/Input</span></td>
+                  <td><strong style="color:#10B981">+100 ลัง</strong></td>
+                  <td style="font-size:11px;color:#6B7280">140→240 ลัง</td>
+                  <td class="td-id">PO-2569-045</td><td style="font-size:11px;color:#6B7280">สมชาย</td>
+                </tr>
+                <tr>
+                  <td style="color:#6B7280;font-size:11px">24 พ.ค. 69 14:45</td>
+                  <td><span class="badge" style="background:#F3E8FF;color:#7C3AED">Putaway</span></td>
+                  <td><strong style="font-size:12px">น้ำดื่มสิงห์ 600ml</strong><br><span style="font-size:10px;color:#9CA3AF">LOT-2569-045</span></td>
+                  <td><span class="loc-txn-chip wh">WH/Input</span></td>
+                  <td class="loc-txn-arrow">→</td>
+                  <td><span class="loc-txn-chip wh">WH/A-01</span></td>
+                  <td><strong style="color:#6366F1">100 ลัง</strong></td>
+                  <td style="font-size:11px;color:#6B7280">โอนย้าย</td>
+                  <td class="td-id">PO-2569-045</td><td style="font-size:11px;color:#6B7280">ระบบ</td>
+                </tr>
+                <tr>
+                  <td style="color:#6B7280;font-size:11px">23 พ.ค. 69 10:15</td>
+                  <td><span class="badge badge-danger">จ่ายออก</span></td>
+                  <td><strong style="font-size:12px">ไข่ไก่เบอร์ 2</strong><br><span style="font-size:10px;color:#9CA3AF">LOT-2569-040</span></td>
+                  <td><span class="loc-txn-chip wh">WH/C-01</span></td>
+                  <td class="loc-txn-arrow">→</td>
+                  <td><span class="loc-txn-chip ext">Customer</span></td>
+                  <td><strong style="color:#EF4444">−15 แผง</strong></td>
+                  <td style="font-size:11px;color:#6B7280">100→85 แผง</td>
+                  <td class="td-id">SO-2569-0127</td><td style="font-size:11px;color:#6B7280">สมชาย</td>
+                </tr>
+                <tr>
+                  <td style="color:#6B7280;font-size:11px">22 พ.ค. 69 09:00</td>
+                  <td><span class="badge badge-primary">ปรับยอด</span></td>
+                  <td><strong style="font-size:12px">น้ำมันพืชกุ๊ก 1L</strong><br><span style="font-size:10px;color:#9CA3AF">LOT-2569-011</span></td>
+                  <td><span class="loc-txn-chip wh">WH/B-01</span></td>
+                  <td class="loc-txn-arrow">→</td>
+                  <td><span class="loc-txn-chip adj">WH/Adjust</span></td>
+                  <td><strong style="color:#6366F1">−2 กล่อง</strong></td>
+                  <td style="font-size:11px;color:#6B7280">20→18 กล่อง</td>
+                  <td class="td-id">ADJ-2569-012</td><td style="font-size:11px;color:#6B7280">พนักงาน</td>
+                </tr>
+                <tr>
+                  <td style="color:#6B7280;font-size:11px">21 พ.ค. 69 16:44</td>
+                  <td><span class="badge badge-success">รับเข้า</span></td>
+                  <td><strong style="font-size:12px">ข้าวสารหอมมะลิ 5 กก.</strong><br><span style="font-size:10px;color:#9CA3AF">LOT-2569-043</span></td>
+                  <td><span class="loc-txn-chip ext">Vendor</span></td>
+                  <td class="loc-txn-arrow">→</td>
+                  <td><span class="loc-txn-chip wh">WH/B-02</span></td>
+                  <td><strong style="color:#10B981">+200 ถุง</strong></td>
+                  <td style="font-size:11px;color:#6B7280">120→320 ถุง</td>
+                  <td class="td-id">PO-2569-044</td><td style="font-size:11px;color:#6B7280">สมชาย</td>
+                </tr>
+                <tr>
+                  <td style="color:#6B7280;font-size:11px">20 พ.ค. 69 11:20</td>
+                  <td><span class="badge badge-danger">จ่ายออก</span></td>
+                  <td><strong style="font-size:12px">โอวัลตินผง 400g</strong><br><span style="font-size:10px;color:#9CA3AF">LOT-2569-009</span></td>
+                  <td><span class="loc-txn-chip wh">WH/A-02</span></td>
+                  <td class="loc-txn-arrow">→</td>
+                  <td><span class="loc-txn-chip ext">Customer</span></td>
+                  <td><strong style="color:#EF4444">−5 ลัง</strong></td>
+                  <td style="font-size:11px;color:#6B7280">5→0 ลัง</td>
+                  <td class="td-id">SO-2569-0124</td><td style="font-size:11px;color:#6B7280">สมชาย</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="table-footer">
+              <span>Showing 1–5 of 128 movements</span>
+              <div class="pagination">
+                <button class="page-btn">‹</button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">›</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIFO -->
+        <div class="subscreen" id="subscreen-stock-fifo">
+
+          <div class="fifo-explain">
+            <span style="font-size:20px;flex-shrink:0">📋</span>
+            <div>
+              <strong>FIFO — First In, First Out (เข้าก่อน ออกก่อน)</strong>
+              ระบบจะจ่ายสินค้าจาก <strong>ล็อตที่รับเข้าคลังก่อน</strong> เสมอ เพื่อป้องกันสินค้าหมดอายุและให้ต้นทุนสินค้า (COGS) สอดคล้องกับความเป็นจริง — สำคัญมากสำหรับสินค้า FMCG ที่มีวันหมดอายุ
+            </div>
+          </div>
+
+          <div class="fifo-header">
+            <h3>ล็อตสินค้า</h3>
+            <select id="fifo-product-sel" onchange="renderFifo(this.value)">
+              <option value="singha">💧 น้ำดื่มสิงห์ 600ml (PRD-001)</option>
+              <option value="oil">🫙 น้ำมันพืชกุ๊ก 1L (PRD-002)</option>
+              <option value="rice">🌾 ข้าวสารหอมมะลิ 5 กก. (PRD-003)</option>
+              <option value="ovaltine">🥛 โอวัลตินผง 400g (PRD-004)</option>
+              <option value="egg">🥚 ไข่ไก่เบอร์ 2 (PRD-005)</option>
+            </select>
+            <div style="flex:1"></div>
+            <button class="btn-outline">📤 Export ล็อต</button>
+            <button class="btn-primary">+ รับสินค้าล็อตใหม่</button>
+          </div>
+
+          <!-- Cost summary -->
+          <div class="fifo-cost-box" id="fifo-cost-box">
+            <div class="fifo-cost-item normal"><span>สินค้าคงเหลือรวม</span><strong id="fc-total">240 ลัง</strong></div>
+            <div class="fifo-cost-item normal"><span>จำนวนล็อตที่ active</span><strong id="fc-lots">3 ล็อต</strong></div>
+            <div class="fifo-cost-item normal"><span>ต้นทุนถัวเฉลี่ย FIFO</span><strong id="fc-avg">฿131.00/ลัง</strong></div>
+            <div class="fifo-cost-item"><span>มูลค่าสต็อกรวม (FIFO)</span><strong id="fc-val">฿31,440</strong></div>
+            <div class="fifo-cost-item warn"><span>ล็อตใกล้หมดอายุ</span><strong id="fc-exp">1 ล็อต ⚠</strong></div>
+          </div>
+
+          <!-- Queue visualization -->
+          <div class="fifo-queue-wrap">
+            <div class="fifo-queue-label">FIFO QUEUE — จ่ายจากซ้าย → ขวา (เก่า → ใหม่)</div>
+            <div class="fifo-queue" id="fifo-queue"></div>
+          </div>
+
+          <!-- Lot table -->
+          <div class="table-wrap">
+            <table id="fifo-table">
+              <thead>
+                <tr>
+                  <th>ลำดับ</th><th>เลขที่ล็อต</th><th>อ้างอิง PO</th>
+                  <th>วันรับเข้า</th><th>วันหมดอายุ</th>
+                  <th>รับเข้า</th><th>จ่ายแล้ว</th><th>คงเหลือ</th>
+                  <th>ต้นทุน/หน่วย</th><th>มูลค่าคงเหลือ</th><th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="fifo-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Warehouse Locations -->
+        <div class="subscreen" id="subscreen-stock-locations">
+
+          <!-- KPI row -->
+          <div class="loc-kpi-row">
+            <div class="loc-kpi-card">
+              <div class="loc-kpi-icon" style="background:#EEF2FF">🏭</div>
+              <div><div class="loc-kpi-val">3</div><div class="loc-kpi-label">โซนจัดเก็บ</div></div>
+            </div>
+            <div class="loc-kpi-card">
+              <div class="loc-kpi-icon" style="background:#D1FAE5">📦</div>
+              <div><div class="loc-kpi-val">8 <span style="font-size:13px;font-weight:500;color:#9CA3AF">(5 ใช้งาน)</span></div><div class="loc-kpi-label">Bin ทั้งหมด</div></div>
+            </div>
+            <div class="loc-kpi-card">
+              <div class="loc-kpi-icon" style="background:#FEF3C7">📊</div>
+              <div><div class="loc-kpi-val" style="color:#F59E0B">58%</div><div class="loc-kpi-label">% พื้นที่ใช้งาน</div></div>
+            </div>
+            <div class="loc-kpi-card">
+              <div class="loc-kpi-icon" style="background:#FCE7F3">🔄</div>
+              <div><div class="loc-kpi-val">8</div><div class="loc-kpi-label">รายการเคลื่อนไหววันนี้</div></div>
+            </div>
+          </div>
+
+          <!-- Stock Flow Diagram -->
+          <div class="loc-flow-wrap">
+            <div class="loc-flow-title">
+              เส้นทางสินค้า (Stock Flow)
+              <span style="font-size:10px;color:#9CA3AF;font-weight:400;text-transform:none">24 พ.ค. 2569</span>
+            </div>
+            <div class="loc-flow">
+              <div class="loc-flow-node">
+                <div class="loc-flow-box ext">🏢<br>Vendor</div>
+                <div class="loc-flow-count">3 PO pending</div>
+              </div>
+              <div class="loc-flow-arrow-wrap">
+                <div class="loc-flow-arrow-line">→</div>
+                <div class="loc-flow-arrow-label">+4 รับเข้า</div>
+              </div>
+              <div class="loc-flow-node">
+                <div class="loc-flow-box transit">📥<br>Input</div>
+                <div class="loc-flow-count">3 รอ Putaway</div>
+              </div>
+              <div class="loc-flow-arrow-wrap">
+                <div class="loc-flow-arrow-line">→</div>
+                <div class="loc-flow-arrow-label">Putaway</div>
+              </div>
+              <div class="loc-flow-zones-col">
+                <div class="loc-flow-zone-row">
+                  <div class="loc-flow-box internal" style="min-width:64px;font-size:10px">💧 Zone A</div>
+                  <div class="loc-flow-box internal" style="min-width:64px;font-size:10px">🌾 Zone B</div>
+                  <div class="loc-flow-box internal" style="min-width:64px;font-size:10px">🥚 Zone C</div>
+                </div>
+                <div class="loc-flow-zone-row" style="justify-content:space-around;padding:0 2px">
+                  <div style="font-size:9px;color:#6B7280;text-align:center">200 ลัง</div>
+                  <div style="font-size:9px;color:#6B7280;text-align:center">338 หน่วย</div>
+                  <div style="font-size:9px;color:#6B7280;text-align:center">85 แผง</div>
+                </div>
+              </div>
+              <div class="loc-flow-arrow-wrap">
+                <div class="loc-flow-arrow-line">→</div>
+                <div class="loc-flow-arrow-label">หยิบ</div>
+              </div>
+              <div class="loc-flow-node">
+                <div class="loc-flow-box transit">🛒<br>Picking</div>
+                <div class="loc-flow-count">2 ออเดอร์</div>
+              </div>
+              <div class="loc-flow-arrow-wrap">
+                <div class="loc-flow-arrow-line">→</div>
+                <div class="loc-flow-arrow-label">−5 จ่ายออก</div>
+              </div>
+              <div class="loc-flow-node">
+                <div class="loc-flow-box transit">📤<br>Output</div>
+                <div class="loc-flow-count">ว่าง</div>
+              </div>
+              <div class="loc-flow-arrow-wrap">
+                <div class="loc-flow-arrow-line">→</div>
+                <div class="loc-flow-arrow-label"></div>
+              </div>
+              <div class="loc-flow-node">
+                <div class="loc-flow-box ext">🏪<br>Customer</div>
+                <div class="loc-flow-count">5 SO วันนี้</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zone Cards -->
+          <div class="loc-section-label">โซนจัดเก็บ (Storage Zones)</div>
+          <div class="loc-zones-grid">
+            <!-- Zone A -->
+            <div class="loc-zone-card">
+              <div class="loc-zone-head" style="background:#EFF6FF">
+                💧 <span>โซน A — เครื่องดื่ม</span>
+                <span class="loc-zone-head-right">3 Bins · 1 ใช้งาน</span>
+              </div>
+              <div class="loc-bins-grid">
+                <div class="loc-bin occupied" onclick="openDrawer('prd-001')">
+                  <div class="loc-bin-id">WH / A-01</div>
+                  <div class="loc-bin-product">น้ำดื่มสิงห์ 600ml</div>
+                  <div class="loc-bin-meta"><span>200 / 300 ลัง</span><span style="color:#10B981">● ปกติ</span></div>
+                  <div class="loc-bin-bar-bg"><div class="loc-bin-bar-fill" style="width:67%;background:#10B981"></div></div>
+                </div>
+                <div class="loc-bin empty">
+                  <div class="loc-bin-id">WH / A-02</div>
+                  <div style="font-size:11px;color:#D1D5DB;text-align:center;padding:8px 0">— ว่าง —</div>
+                </div>
+                <div class="loc-bin empty" style="grid-column:span 2">
+                  <div class="loc-bin-id">WH / A-03</div>
+                  <div style="font-size:11px;color:#D1D5DB;text-align:center;padding:6px 0">— ว่าง (สำรอง) —</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Zone B -->
+            <div class="loc-zone-card">
+              <div class="loc-zone-head" style="background:#F0FDF4">
+                🌾 <span>โซน B — อาหารแห้ง</span>
+                <span class="loc-zone-head-right">3 Bins · 2 ใช้งาน</span>
+              </div>
+              <div class="loc-bins-grid">
+                <div class="loc-bin warning" onclick="openDrawer('prd-002')">
+                  <div class="loc-bin-id">WH / B-01</div>
+                  <div class="loc-bin-product">น้ำมันพืชกุ๊ก 1L</div>
+                  <div class="loc-bin-meta"><span>18 / 60 กล่อง</span><span style="color:#F59E0B">⚠ ต่ำ</span></div>
+                  <div class="loc-bin-bar-bg"><div class="loc-bin-bar-fill" style="width:30%;background:#F59E0B"></div></div>
+                </div>
+                <div class="loc-bin occupied" onclick="openDrawer('prd-003')">
+                  <div class="loc-bin-id">WH / B-02</div>
+                  <div class="loc-bin-product">ข้าวสารหอมมะลิ</div>
+                  <div class="loc-bin-meta"><span>320 / 500 ถุง</span><span style="color:#10B981">● ปกติ</span></div>
+                  <div class="loc-bin-bar-bg"><div class="loc-bin-bar-fill" style="width:64%;background:#10B981"></div></div>
+                </div>
+                <div class="loc-bin empty" style="grid-column:span 2">
+                  <div class="loc-bin-id">WH / B-03</div>
+                  <div style="font-size:11px;color:#D1D5DB;text-align:center;padding:6px 0">— ว่าง (สำรอง) —</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Zone C -->
+            <div class="loc-zone-card">
+              <div class="loc-zone-head" style="background:#FFFBEB">
+                🥚 <span>โซน C — ไข่และสด</span>
+                <span class="loc-zone-head-right">2 Bins · 1 ใช้งาน</span>
+              </div>
+              <div class="loc-bins-grid">
+                <div class="loc-bin occupied" onclick="openDrawer('prd-005')">
+                  <div class="loc-bin-id">WH / C-01</div>
+                  <div class="loc-bin-product">ไข่ไก่เบอร์ 2</div>
+                  <div class="loc-bin-meta"><span>85 / 150 แผง</span><span style="color:#10B981">● ปกติ</span></div>
+                  <div class="loc-bin-bar-bg"><div class="loc-bin-bar-fill" style="width:57%;background:#10B981"></div></div>
+                </div>
+                <div class="loc-bin empty">
+                  <div class="loc-bin-id">WH / C-02</div>
+                  <div style="font-size:11px;color:#D1D5DB;text-align:center;padding:8px 0">— ว่าง —</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transit / Special zones -->
+          <div class="loc-special-row">
+            <div class="loc-special-card">
+              <div class="loc-special-icon" style="background:#EDE9FE">📥</div>
+              <div>
+                <div class="loc-special-name">โซนรับสินค้า</div>
+                <div class="loc-special-path">WH/Input</div>
+              </div>
+              <div class="loc-special-count" style="color:#6366F1">3</div>
+              <div style="font-size:10px;color:#9CA3AF;align-self:flex-end;padding-bottom:2px">รอ Putaway</div>
+            </div>
+            <div class="loc-special-card">
+              <div class="loc-special-icon" style="background:#FCE7F3">🛒</div>
+              <div>
+                <div class="loc-special-name">โซนหยิบสินค้า</div>
+                <div class="loc-special-path">WH/Picking</div>
+              </div>
+              <div class="loc-special-count" style="color:#EC4899">2</div>
+              <div style="font-size:10px;color:#9CA3AF;align-self:flex-end;padding-bottom:2px">ออเดอร์</div>
+            </div>
+            <div class="loc-special-card">
+              <div class="loc-special-icon" style="background:#FEF9C3">📤</div>
+              <div>
+                <div class="loc-special-name">โซนจัดส่ง</div>
+                <div class="loc-special-path">WH/Output</div>
+              </div>
+              <div class="loc-special-count" style="color:#9CA3AF">0</div>
+              <div style="font-size:10px;color:#9CA3AF;align-self:flex-end;padding-bottom:2px">รายการ</div>
+            </div>
+          </div>
+
+          <!-- Transaction Log -->
+          <div class="loc-section-label">
+            <span>Transaction Log — รายการเคลื่อนไหว</span>
+            <div style="display:flex;gap:8px">
+              <select class="toolbar-select" style="font-size:11px;padding:4px 8px"><option>ทุกประเภท</option><option>รับเข้า</option><option>Putaway</option><option>จ่ายออก</option><option>โอนย้าย</option><option>ปรับยอด</option></select>
+              <select class="toolbar-select" style="font-size:11px;padding:4px 8px"><option>ทุกตำแหน่ง</option><option>WH/A-01</option><option>WH/B-01</option><option>WH/B-02</option><option>WH/C-01</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่ / เวลา</th><th>ประเภท</th><th>สินค้า / ล็อต</th>
+                  <th>จาก</th><th style="width:20px"></th><th>ไป</th>
+                  <th>จำนวน</th><th>อ้างอิง</th><th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="txn-tbody"></tbody>
+            </table>
+            <div class="table-footer"><span>Showing 1–8 of 128 transactions</span></div>
+          </div>
+        </div>
+
+        <!-- Stock Adjustment -->
+        <div class="subscreen" id="subscreen-stock-adjustment">
+          <div class="adj-form">
+            <h3>ปรับยอด Stock</h3>
+            <p>ปรับจำนวนคงเหลือโดยตรง — ระบบจะบันทึกเป็นประวัติการเคลื่อนไหวอัตโนมัติ</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label>สินค้า *</label>
+                <select id="adj-product" onchange="updateAdjPreview()">
+                  <option value="">-- เลือกสินค้า --</option>
+                  <option value="240">น้ำดื่มสิงห์ 600ml (PRD-001) — คงเหลือ: 240 ลัง</option>
+                  <option value="18">น้ำมันพืชกุ๊ก 1L (PRD-002) — คงเหลือ: 18 กล่อง</option>
+                  <option value="320">ข้าวสารหอมมะลิ 5 กก. (PRD-003) — คงเหลือ: 320 ถุง</option>
+                  <option value="0">โอวัลตินผง 400g (PRD-004) — คงเหลือ: 0 ลัง</option>
+                  <option value="85">ไข่ไก่เบอร์ 2 (PRD-005) — คงเหลือ: 85 แผง</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ประเภทการปรับ *</label>
+                <select id="adj-type" onchange="updateAdjPreview()">
+                  <option value="set">กำหนดค่าใหม่ (Set)</option>
+                  <option value="add">รับสินค้าเพิ่ม (+)</option>
+                  <option value="sub">ตัดสินค้าออก (−)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>จำนวน *</label>
+                <input type="number" id="adj-qty" min="0" value="0" oninput="updateAdjPreview()" placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label>เหตุผล *</label>
+                <select>
+                  <option>นับสต็อกประจำเดือน</option>
+                  <option>สินค้าชำรุด/เสียหาย</option>
+                  <option>รับสินค้าจากผู้จัดจำหน่าย</option>
+                  <option>ลูกค้าคืนสินค้า</option>
+                  <option>สินค้าหมดอายุ</option>
+                  <option>อื่นๆ</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+              <label>หมายเหตุ</label>
+              <textarea placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+            </div>
+            <div class="adj-preview" id="adj-preview" style="display:none">
+              ✅ &nbsp;<span id="adj-preview-text"></span>
+            </div>
+            <div style="display:flex;gap:10px">
+              <button class="btn-primary" onclick="handleCTA()">✔ Confirm Adjustment</button>
+              <button class="btn-outline">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PURCHASE ── -->
+      <div class="screen" id="screen-purchase">
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-accent" style="background:#6366F1"></div>
+            <div class="kpi-label">ยอดสั่งซื้อเดือนนี้ (รวม VAT)</div>
+            <div class="kpi-value">฿1,284,500</div>
+            <div class="kpi-change up">+6.3% ↑ <span class="vs">เทียบเดือนก่อน</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-accent" style="background:#F59E0B"></div>
+            <div class="kpi-label">รอรับสินค้า</div>
+            <div class="kpi-value">7 ใบ</div>
+            <div class="kpi-change down">กำหนดรับภายใน 3 วัน</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-accent" style="background:#10B981"></div>
+            <div class="kpi-label">ผู้จัดจำหน่าย</div>
+            <div class="kpi-value">18 ราย</div>
+            <div class="kpi-change up">+2 ราย <span class="vs">เดือนนี้</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-accent" style="background:#EF4444"></div>
+            <div class="kpi-label">ยอดค้างชำระ (เจ้าหนี้)</div>
+            <div class="kpi-value">฿342,000</div>
+            <div class="kpi-change down">ครบกำหนด 31 พ.ค. 2569</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab active" onclick="setTab(this)">ทั้งหมด</button>
+          <button class="tab" onclick="setTab(this)">รออนุมัติ</button>
+          <button class="tab" onclick="setTab(this)">ส่งให้ผู้จัดจำหน่ายแล้ว</button>
+          <button class="tab" onclick="setTab(this)">รับสินค้าแล้ว</button>
+          <button class="tab" onclick="setTab(this)">ยกเลิก</button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>เลขที่ PO</th>
+                <th>ผู้จัดจำหน่าย</th>
+                <th>วันที่สั่ง</th>
+                <th>กำหนดรับ</th>
+                <th>รายการ</th>
+                <th>ยอดก่อน VAT</th>
+                <th>VAT 7%</th>
+                <th>ยอดรวม</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-id">PO-2569-045</td>
+                <td><strong style="font-size:12px">บจก.สิงห์คอร์เปอเรชั่น จำกัด</strong><br><span style="font-size:10px;color:#9CA3AF">น้ำดื่มสิงห์ 600ml</span></td>
+                <td style="font-size:12px">24 พ.ค. 2569</td>
+                <td style="font-size:12px;color:#F59E0B;font-weight:500">27 พ.ค. 2569</td>
+                <td style="font-size:12px">100 ลัง</td>
+                <td style="font-size:12px">฿12,336</td>
+                <td style="font-size:12px;color:#6B7280">฿864</td>
+                <td class="td-amount">฿13,200</td>
+                <td><span class="badge badge-primary">ส่งแล้ว</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn" title="รับสินค้า">📥</button></td>
+              </tr>
+              <tr>
+                <td class="td-id">PO-2569-044</td>
+                <td><strong style="font-size:12px">บจก.น้ำมันพืชไทย จำกัด</strong><br><span style="font-size:10px;color:#9CA3AF">น้ำมันพืชกุ๊ก 1L</span></td>
+                <td style="font-size:12px">22 พ.ค. 2569</td>
+                <td style="font-size:12px">28 พ.ค. 2569</td>
+                <td style="font-size:12px">50 กล่อง</td>
+                <td style="font-size:12px">฿20,093</td>
+                <td style="font-size:12px;color:#6B7280">฿1,407</td>
+                <td class="td-amount">฿21,500</td>
+                <td><span class="badge badge-warning">รออนุมัติ</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td>
+              </tr>
+              <tr>
+                <td class="td-id">PO-2569-043</td>
+                <td><strong style="font-size:12px">หจก.ข้าวไทย จำกัด</strong><br><span style="font-size:10px;color:#9CA3AF">ข้าวสารหอมมะลิ 5 กก.</span></td>
+                <td style="font-size:12px">20 พ.ค. 2569</td>
+                <td style="font-size:12px">24 พ.ค. 2569</td>
+                <td style="font-size:12px">500 ถุง</td>
+                <td style="font-size:12px">฿69,159</td>
+                <td style="font-size:12px;color:#6B7280">฿4,841</td>
+                <td class="td-amount">฿74,000</td>
+                <td><span class="badge badge-success">รับสินค้าแล้ว</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn" title="ดูใบรับ">🧾</button></td>
+              </tr>
+              <tr>
+                <td class="td-id">PO-2569-042</td>
+                <td><strong style="font-size:12px">บจก.โอวัลตินประเทศไทย จำกัด</strong><br><span style="font-size:10px;color:#9CA3AF">โอวัลตินผง 400g</span></td>
+                <td style="font-size:12px">19 พ.ค. 2569</td>
+                <td style="font-size:12px;color:#EF4444;font-weight:500">22 พ.ค. 2569 ⚠</td>
+                <td style="font-size:12px">30 ลัง</td>
+                <td style="font-size:12px">฿20,561</td>
+                <td style="font-size:12px;color:#6B7280">฿1,439</td>
+                <td class="td-amount">฿22,000</td>
+                <td><span class="badge badge-primary">ส่งแล้ว</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn" title="รับสินค้า">📥</button></td>
+              </tr>
+              <tr>
+                <td class="td-id">PO-2569-041</td>
+                <td><strong style="font-size:12px">ฟาร์มไก่เจริญ จำกัด</strong><br><span style="font-size:10px;color:#9CA3AF">ไข่ไก่เบอร์ 2</span></td>
+                <td style="font-size:12px">18 พ.ค. 2569</td>
+                <td style="font-size:12px">20 พ.ค. 2569</td>
+                <td style="font-size:12px">200 แผง</td>
+                <td style="font-size:12px">฿25,234</td>
+                <td style="font-size:12px;color:#6B7280">฿1,766</td>
+                <td class="td-amount">฿27,000</td>
+                <td><span class="badge badge-success">รับสินค้าแล้ว</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn" title="ดูใบรับ">🧾</button></td>
+              </tr>
+              <tr>
+                <td class="td-id">PO-2569-040</td>
+                <td><strong style="font-size:12px">บจก.ทิพรสอุตสาหกรรม จำกัด</strong><br><span style="font-size:10px;color:#9CA3AF">น้ำปลาทิพรส 700ml</span></td>
+                <td style="font-size:12px">15 พ.ค. 2569</td>
+                <td style="font-size:12px">19 พ.ค. 2569</td>
+                <td style="font-size:12px">40 แพ็ก</td>
+                <td style="font-size:12px">฿14,019</td>
+                <td style="font-size:12px;color:#6B7280">฿981</td>
+                <td class="td-amount">฿15,000</td>
+                <td><span class="badge badge-muted">ร่าง</span></td>
+                <td><button class="action-btn">👁</button> <button class="action-btn">✏️</button></td>
+              </tr>
+              <tr>
+                <td class="td-id">PO-2569-039</td>
+                <td><strong style="font-size:12px">บจก.สิงห์คอร์เปอเรชั่น จำกัด</strong><br><span style="font-size:10px;color:#9CA3AF">น้ำดื่มสิงห์ 600ml</span></td>
+                <td style="font-size:12px">10 พ.ค. 2569</td>
+                <td style="font-size:12px">14 พ.ค. 2569</td>
+                <td style="font-size:12px">200 ลัง</td>
+                <td style="font-size:12px">฿24,673</td>
+                <td style="font-size:12px;color:#6B7280">฿1,727</td>
+                <td class="td-amount">฿26,400</td>
+                <td><span class="badge badge-danger">ยกเลิก</span></td>
+                <td><button class="action-btn">👁</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <span>แสดง 1–7 จาก 45 ใบสั่งซื้อ</span>
+            <div class="pagination">
+              <button class="page-btn">‹</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+              <button class="page-btn">3</button>
+              <button class="page-btn">…</button>
+              <button class="page-btn">7</button>
+              <button class="page-btn">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REPORTS placeholder ── -->
+      <div class="screen" id="screen-reports">
+        <div style="display:flex;align-items:center;justify-content:center;height:400px;color:#9CA3AF;font-size:14px;">
+          📊 &nbsp; Reports module — coming soon
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── PRODUCT DETAIL DRAWER ── -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="product-drawer">
+  <div class="drawer-head">
+    <div class="drawer-icon" id="d-icon">💧</div>
+    <div class="drawer-head-info">
+      <h2 id="d-name">น้ำดื่มสิงห์ 600ml</h2>
+      <span id="d-sku-cat">PRD-001 · เครื่องดื่ม</span>
+    </div>
+    <span id="d-status-badge" class="badge badge-success" style="flex-shrink:0">ใช้งาน</span>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Stock KPIs -->
+    <div class="drawer-kpis">
+      <div class="drawer-kpi">
+        <span>คงเหลือในคลัง</span>
+        <strong id="d-onhand" style="color:#1F2937">—</strong>
+      </div>
+      <div class="drawer-kpi">
+        <span>พร้อมขาย</span>
+        <strong id="d-avail" style="color:#10B981">—</strong>
+      </div>
+      <div class="drawer-kpi">
+        <span>ราคาขาย</span>
+        <strong id="d-price" style="color:#6366F1">—</strong>
+      </div>
+      <div class="drawer-kpi">
+        <span>มูลค่าสต็อก (FIFO)</span>
+        <strong id="d-val" style="color:#059669">—</strong>
+      </div>
+    </div>
+
+    <!-- Location -->
+    <div class="drawer-section">
+      <div class="drawer-section-title">ตำแหน่งคลังสินค้า</div>
+      <div id="d-location-block" style="background:#EEF2FF;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">📍</span>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:#4338CA" id="d-loc">WH / Zone A / A-01</div>
+          <div style="font-size:10px;color:#6B7280;margin-top:2px" id="d-loc-cap">—</div>
+        </div>
+        <div style="height:32px;width:60px;background:#E0E7FF;border-radius:6px;overflow:hidden;display:flex;align-items:flex-end">
+          <div id="d-loc-bar" style="width:67%;background:#6366F1;height:100%;border-radius:6px;transition:width .3s"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="drawer-section">
+      <div class="drawer-section-title">ข้อมูลสินค้า</div>
+      <div class="drawer-info-grid">
+        <div class="drawer-info-item"><span>รหัสสินค้า</span><strong id="d-sku2">—</strong></div>
+        <div class="drawer-info-item"><span>หมวดหมู่</span><strong id="d-cat2">—</strong></div>
+        <div class="drawer-info-item"><span>ต้นทุน/หน่วย</span><strong id="d-cost">—</strong></div>
+        <div class="drawer-info-item"><span>หน่วยนับ</span><strong id="d-unit">—</strong></div>
+        <div class="drawer-info-item"><span>Stock ขั้นต่ำ</span><strong id="d-min">—</strong></div>
+        <div class="drawer-info-item"><span>จองแล้ว</span><strong id="d-reserved">—</strong></div>
+      </div>
+    </div>
+
+    <!-- FIFO Lots mini -->
+    <div class="drawer-section">
+      <div class="drawer-section-title" style="display:flex;justify-content:space-between">
+        <span>ล็อตสินค้า (FIFO)</span>
+        <span id="d-lot-count" style="color:#6366F1;font-weight:600;cursor:pointer" onclick="goToFifo()">ดูทั้งหมด →</span>
+      </div>
+      <div id="d-lots"></div>
+    </div>
+
+    <!-- Recent movements mini -->
+    <div class="drawer-section">
+      <div class="drawer-section-title">ประวัติล่าสุด</div>
+      <div id="d-moves"></div>
+    </div>
+  </div>
+
+  <div class="drawer-actions">
+    <button class="btn-outline" onclick="goToFifo()">📋 ดูล็อต FIFO</button>
+    <button class="btn-outline" onclick="closeDrawer()">⚙️ ปรับยอด</button>
+    <button class="btn-primary" onclick="closeDrawer()">📥 รับสินค้าเข้า</button>
+  </div>
+</div>
+
+<!-- ── IMPORT CSV MODAL ── -->
+<div class="modal-overlay" id="import-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📥 Import Products from CSV</h2>
+      <button class="modal-close" onclick="document.getElementById('import-modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="drop-zone" onclick="alert('File picker — to be implemented')">
+      <div class="drop-icon">📂</div>
+      <p>Drag & drop ไฟล์ CSV ที่นี่ หรือ <strong>คลิกเพื่อเลือกไฟล์</strong></p>
+      <p style="margin-top:6px;font-size:11px">รองรับ .csv และ .xlsx ขนาดไม่เกิน 10 MB</p>
+    </div>
+    <div class="modal-meta">
+      <span>ยังไม่ได้เลือกไฟล์</span>
+      <a href="#">⬇ ดาวน์โหลด Template CSV</a>
+    </div>
+    <div class="col-map">
+      <p>COLUMN MAPPING</p>
+      <div class="col-map-row"><span>Column A</span><strong>→ ชื่อสินค้า (name) *</strong></div>
+      <div class="col-map-row"><span>Column B</span><strong>→ SKU *</strong></div>
+      <div class="col-map-row"><span>Column C</span><strong>→ ราคาขาย (sale_price)</strong></div>
+      <div class="col-map-row"><span>Column D</span><strong>→ ต้นทุน (cost)</strong></div>
+      <div class="col-map-row"><span>Column E</span><strong>→ จำนวน stock เริ่มต้น (qty)</strong></div>
+      <div class="col-map-row"><span>Column F</span><strong>→ หมวดหมู่ (category)</strong></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="document.getElementById('import-modal').classList.remove('open')">Cancel</button>
+      <button class="btn-primary" onclick="alert('Import — to be implemented')">📥 Import Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Build bar chart
+  const data = [
+    { month: 'Jan', val: 165 }, { month: 'Feb', val: 210 },
+    { month: 'Mar', val: 188 }, { month: 'Apr', val: 252 },
+    { month: 'May', val: 285, highlight: true }, { month: 'Jun', val: 230 },
+  ];
+  const maxVal = 320;
+  const chart = document.getElementById('chart');
+  data.forEach(d => {
+    const pct = (d.val / maxVal * 100).toFixed(1);
+    const wrap = document.createElement('div');
+    wrap.className = 'bar-wrap';
+    wrap.innerHTML = `
+      <div class="bar" style="height:${pct}%;background:${d.highlight ? '#6366F1' : '#C7D2FE'};position:relative;">
+        ${d.highlight ? `<div style="position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:#1F2937;color:#fff;font-size:9px;font-weight:600;padding:3px 6px;border-radius:4px;white-space:nowrap;">฿${d.val}K</div>` : ''}
+      </div>
+      <div class="bar-label">${d.month}</div>`;
+    chart.appendChild(wrap);
+  });
+
+  // Navigation
+  const titles = {
+    dashboard: 'แดชบอร์ด',
+    crm: 'ลูกค้าเป้าหมาย',
+    sales: 'ใบสั่งขาย',
+    products: 'สินค้า',
+    inventory: 'คลังสินค้า',
+    purchase: 'ใบสั่งซื้อ — ฝ่ายจัดซื้อ',
+    reports: 'รายงาน',
+  };
+  const ctas = {
+    dashboard: null,
+    crm: '+ เพิ่มลูกค้าเป้าหมาย',
+    sales: '+ สร้างใบสั่งขาย',
+    products: '+ เพิ่มสินค้า',
+    inventory: '+ รับสินค้าเข้าคลัง',
+    purchase: '+ สร้างใบสั่งซื้อ',
+    reports: null,
+  };
+
+  function showScreen(id, navEl) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navEl.classList.add('active');
+    document.getElementById('page-title').textContent = titles[id];
+    const cta = document.getElementById('topbar-cta');
+    if (ctas[id]) { cta.style.display = 'flex'; cta.textContent = ctas[id]; }
+    else { cta.style.display = 'none'; }
+  }
+
+  function handleCTA() { alert('Form modal — to be implemented'); }
+
+  function setTab(el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function setSubtab(el, id) {
+    document.querySelectorAll('.subtab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.subscreen').forEach(s => s.classList.remove('active'));
+    document.getElementById('subscreen-' + id).classList.add('active');
+  }
+
+  function updateAdjPreview() {
+    const sel = document.getElementById('adj-product');
+    const type = document.getElementById('adj-type').value;
+    const qty = parseInt(document.getElementById('adj-qty').value) || 0;
+    const preview = document.getElementById('adj-preview');
+    const previewText = document.getElementById('adj-preview-text');
+    if (!sel.value || qty === 0) { preview.style.display = 'none'; return; }
+    const current = parseInt(sel.value);
+    const name = sel.options[sel.selectedIndex].text.split(' (')[0];
+    let after = type === 'set' ? qty : type === 'add' ? current + qty : current - qty;
+    after = Math.max(0, after);
+    previewText.textContent = `${name}: ${current} → ${after} หน่วย`;
+    preview.style.display = 'flex';
+  }
+
+  // ── FIFO DATA ──
+  const fifoData = {
+    singha: {
+      unit: 'ลัง', costAvg: '฿131.00', totalVal: '฿31,440', totalQty: '240 ลัง', lots: 3, expWarn: 1,
+      lots_data: [
+        { id:'LOT-2569-018', po:'PO-2569-033', in:'1 มี.ค. 2569', exp:'30 มิ.ย. 2569', recv:200, used:180, remain:20, cost:130, status:'expiring' },
+        { id:'LOT-2569-031', po:'PO-2569-039', in:'10 พ.ค. 2569', exp:'10 ส.ค. 2569', recv:200, used:120, remain:80, cost:131, status:'active' },
+        { id:'LOT-2569-045', po:'PO-2569-045', in:'24 พ.ค. 2569', exp:'24 ก.ย. 2569', recv:100, used:0, remain:100, cost:132, status:'active' },
+      ]
+    },
+    oil: {
+      unit: 'กล่อง', costAvg: '฿430.50', totalVal: '฿7,749', totalQty: '18 กล่อง', lots: 2, expWarn: 0,
+      lots_data: [
+        { id:'LOT-2569-011', po:'PO-2569-028', in:'5 เม.ย. 2569', exp:'5 เม.ย. 2570', recv:50, used:37, remain:13, cost:430, status:'active' },
+        { id:'LOT-2569-044', po:'PO-2569-044', in:'22 พ.ค. 2569', exp:'22 พ.ค. 2570', recv:50, used:45, remain:5, cost:431, status:'active' },
+      ]
+    },
+    rice: {
+      unit: 'ถุง', costAvg: '฿148.00', totalVal: '฿47,360', totalQty: '320 ถุง', lots: 2, expWarn: 0,
+      lots_data: [
+        { id:'LOT-2569-029', po:'PO-2569-041', in:'15 พ.ค. 2569', exp:'15 พ.ย. 2569', recv:200, used:80, remain:120, cost:148, status:'active' },
+        { id:'LOT-2569-043', po:'PO-2569-043', in:'20 พ.ค. 2569', exp:'20 พ.ย. 2569', recv:200, used:0, remain:200, cost:148, status:'active' },
+      ]
+    },
+    ovaltine: {
+      unit: 'ลัง', costAvg: '฿750.00', totalVal: '฿0', totalQty: '0 ลัง', lots: 1, expWarn: 1,
+      lots_data: [
+        { id:'LOT-2569-009', po:'PO-2569-021', in:'1 ก.พ. 2569', exp:'1 ก.พ. 2570', recv:30, used:30, remain:0, cost:750, status:'depleted' },
+      ]
+    },
+    egg: {
+      unit: 'แผง', costAvg: '฿108.00', totalVal: '฿9,180', totalQty: '85 แผง', lots: 2, expWarn: 1,
+      lots_data: [
+        { id:'LOT-2569-040', po:'PO-2569-042', in:'18 พ.ค. 2569', exp:'28 พ.ค. 2569', recv:100, used:85, remain:15, cost:108, status:'expiring' },
+        { id:'LOT-2569-041', po:'PO-2569-041', in:'20 พ.ค. 2569', exp:'30 พ.ค. 2569', recv:100, used:30, remain:70, cost:108, status:'active' },
+      ]
+    },
+  };
+
+  function renderFifo(key) {
+    const d = fifoData[key];
+    if (!d) return;
+
+    // Cost box
+    document.getElementById('fc-total').textContent = d.totalQty;
+    document.getElementById('fc-lots').textContent = d.lots + ' ล็อต';
+    document.getElementById('fc-avg').textContent = d.costAvg + '/' + d.unit;
+    document.getElementById('fc-val').textContent = d.totalVal;
+    document.getElementById('fc-exp').textContent = d.expWarn > 0 ? d.expWarn + ' ล็อต ⚠' : '—';
+    document.getElementById('fc-exp').parentElement.className = 'fifo-cost-item' + (d.expWarn > 0 ? ' warn' : '');
+
+    // Queue
+    const queue = document.getElementById('fifo-queue');
+    queue.innerHTML = '';
+    const active = d.lots_data.filter(l => l.status !== 'depleted');
+    active.forEach((lot, i) => {
+      if (i > 0) {
+        const arrow = document.createElement('div');
+        arrow.className = 'fifo-arrow';
+        arrow.textContent = '→';
+        queue.appendChild(arrow);
+      }
+      const isFirst = i === 0;
+      const pct = Math.round((lot.remain / lot.recv) * 100);
+      const barColor = lot.status === 'expiring' ? '#F59E0B' : lot.status === 'expired' ? '#EF4444' : '#10B981';
+      const cardClass = isFirst ? 'fifo-lot first' : lot.status === 'expiring' ? 'fifo-lot expiring' : lot.status === 'expired' ? 'fifo-lot expired' : 'fifo-lot';
+      const tagClass = isFirst ? 'lot-tag tag-first' : lot.status === 'expiring' ? 'lot-tag tag-expiring' : lot.status === 'expired' ? 'lot-tag tag-expired' : 'lot-tag tag-next';
+      const tagText = isFirst ? 'จ่ายก่อน' : lot.status === 'expiring' ? 'ใกล้หมดอายุ' : lot.status === 'expired' ? 'หมดอายุ' : `ลำดับที่ ${i+1}`;
+      const card = document.createElement('div');
+      card.className = cardClass;
+      card.innerHTML = `
+        <div class="${tagClass}">${tagText}</div>
+        <div class="lot-id">${lot.id}</div>
+        <div class="lot-row"><span>รับเข้า</span><strong>${lot.in}</strong></div>
+        <div class="lot-row"><span>หมดอายุ</span><strong style="color:${lot.status==='expiring'?'#D97706':'#1F2937'}">${lot.exp}</strong></div>
+        <div class="lot-row"><span>คงเหลือ</span><strong>${lot.remain} ${d.unit}</strong></div>
+        <div class="lot-row"><span>ต้นทุน</span><strong>฿${lot.cost}/${d.unit}</strong></div>
+        <div class="lot-progress-bg"><div class="lot-progress-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <div class="lot-progress-label"><span>0</span><span>${pct}% เหลือ</span><span>${lot.recv}</span></div>
+      `;
+      queue.appendChild(card);
+    });
+
+    // Table
+    const tbody = document.getElementById('fifo-tbody');
+    tbody.innerHTML = '';
+    d.lots_data.forEach((lot, i) => {
+      const val = lot.remain * lot.cost;
+      const statusMap = {
+        active: '<span class="badge badge-success">ปกติ</span>',
+        expiring: '<span class="badge badge-warning">ใกล้หมดอายุ</span>',
+        expired: '<span class="badge badge-danger">หมดอายุ</span>',
+        depleted: '<span class="badge badge-muted">จ่ายหมดแล้ว</span>',
+      };
+      const seqBadge = lot.status === 'depleted' ? '—'
+        : i === 0 ? '<span style="background:#6366F1;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px">จ่ายก่อน</span>'
+        : `<span style="color:#6B7280;font-size:11px">${i+1}</span>`;
+      tbody.innerHTML += `<tr>
+        <td style="text-align:center">${seqBadge}</td>
+        <td class="td-id">${lot.id}</td>
+        <td class="td-id" style="font-size:11px">${lot.po}</td>
+        <td style="font-size:12px">${lot.in}</td>
+        <td style="font-size:12px;color:${lot.status==='expiring'?'#D97706':lot.status==='expired'?'#DC2626':'#1F2937'};font-weight:${lot.status==='expiring'||lot.status==='expired'?'600':'400'}">${lot.exp}</td>
+        <td style="font-size:12px">${lot.recv} ${d.unit}</td>
+        <td style="font-size:12px;color:#6B7280">${lot.used} ${d.unit}</td>
+        <td style="font-size:12px;font-weight:600;color:${lot.remain===0?'#9CA3AF':'#1F2937'}">${lot.remain} ${d.unit}</td>
+        <td style="font-size:12px">฿${lot.cost}/${d.unit}</td>
+        <td style="font-size:12px;font-weight:600;color:#059669">${val > 0 ? '฿'+val.toLocaleString() : '—'}</td>
+        <td>${statusMap[lot.status]}</td>
+      </tr>`;
+    });
+  }
+
+  /* ── Transaction & Location Data ── */
+  const txnData = [
+    { date:'24 พ.ค. 69 14:32', type:'receive',  label:'รับเข้า',   color:'#10B981', product:'น้ำดื่มสิงห์ 600ml',     lot:'LOT-2569-045', from:'Vendor',    fromClass:'ext', to:'WH/Input',   toClass:'wh',  qty:'+100 ลัง',  ref:'PO-2569-045', state:'done' },
+    { date:'24 พ.ค. 69 14:45', type:'putaway',  label:'Putaway',   color:'#7C3AED', product:'น้ำดื่มสิงห์ 600ml',     lot:'LOT-2569-045', from:'WH/Input',  fromClass:'wh',  to:'WH/A-01',   toClass:'wh',  qty:'100 ลัง',   ref:'PO-2569-045', state:'done' },
+    { date:'23 พ.ค. 69 10:15', type:'delivery', label:'จ่ายออก',  color:'#EF4444', product:'ไข่ไก่เบอร์ 2',           lot:'LOT-2569-040', from:'WH/C-01',  fromClass:'wh',  to:'Customer', toClass:'ext', qty:'−15 แผง',   ref:'SO-2569-0127', state:'done' },
+    { date:'22 พ.ค. 69 09:00', type:'adjust',   label:'ปรับยอด',  color:'#6366F1', product:'น้ำมันพืชกุ๊ก 1L',       lot:'LOT-2569-011', from:'WH/B-01',  fromClass:'wh',  to:'WH/Adjust', toClass:'adj', qty:'−2 กล่อง',  ref:'ADJ-2569-012', state:'done' },
+    { date:'21 พ.ค. 69 16:44', type:'receive',  label:'รับเข้า',   color:'#10B981', product:'ข้าวสารหอมมะลิ 5 กก.',   lot:'LOT-2569-043', from:'Vendor',    fromClass:'ext', to:'WH/B-02',   toClass:'wh',  qty:'+200 ถุง',  ref:'PO-2569-044', state:'done' },
+    { date:'21 พ.ค. 69 11:00', type:'transfer', label:'โอนย้าย',  color:'#0EA5E9', product:'น้ำดื่มสิงห์ 600ml',     lot:'LOT-2569-031', from:'WH/Input',  fromClass:'wh',  to:'WH/A-01',   toClass:'wh',  qty:'80 ลัง',    ref:'TRF-2569-003', state:'done' },
+    { date:'20 พ.ค. 69 11:20', type:'delivery', label:'จ่ายออก',  color:'#EF4444', product:'โอวัลตินผง 400g',         lot:'LOT-2569-009', from:'WH/A-02',  fromClass:'wh',  to:'Customer', toClass:'ext', qty:'−5 ลัง',    ref:'SO-2569-0124', state:'done' },
+    { date:'20 พ.ค. 69 09:30', type:'putaway',  label:'Putaway',   color:'#7C3AED', product:'ไข่ไก่เบอร์ 2',           lot:'LOT-2569-041', from:'WH/Input',  fromClass:'wh',  to:'WH/C-01',   toClass:'wh',  qty:'100 แผง',   ref:'PO-2569-041', state:'done' },
+  ];
+
+  function renderLocations() {
+    const tbody = document.getElementById('txn-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    txnData.forEach(t => {
+      const typeBadge = t.type === 'receive'  ? `<span class="badge badge-success">${t.label}</span>`
+                      : t.type === 'delivery' ? `<span class="badge badge-danger">${t.label}</span>`
+                      : t.type === 'putaway'  ? `<span class="badge" style="background:#F3E8FF;color:#7C3AED">${t.label}</span>`
+                      : t.type === 'transfer' ? `<span class="badge" style="background:#E0F2FE;color:#0369A1">${t.label}</span>`
+                      :                         `<span class="badge badge-primary">${t.label}</span>`;
+      const stateBadge = `<span class="badge badge-success" style="font-size:9px">✔ เสร็จสิ้น</span>`;
+      tbody.innerHTML += `<tr>
+        <td style="font-size:11px;color:#6B7280">${t.date}</td>
+        <td>${typeBadge}</td>
+        <td><strong style="font-size:12px">${t.product}</strong><br><span style="font-size:10px;color:#9CA3AF">${t.lot}</span></td>
+        <td><span class="loc-txn-chip ${t.fromClass}">${t.from}</span></td>
+        <td style="color:#9CA3AF;font-size:14px;text-align:center">→</td>
+        <td><span class="loc-txn-chip ${t.toClass}">${t.to}</span></td>
+        <td><strong style="color:${t.color}">${t.qty}</strong></td>
+        <td class="td-id">${t.ref}</td>
+        <td>${stateBadge}</td>
+      </tr>`;
+    });
+  }
+
+  // Init FIFO on page load
+  setTimeout(() => renderFifo('singha'), 100);
+
+  // Init topbar CTA
+  document.getElementById('topbar-cta').style.display = 'none';
+
+  /* ── Product Drawer ── */
+  const productData = {
+    'prd-001': {
+      icon:'💧', name:'น้ำดื่มสิงห์ 600ml', sku:'PRD-001', cat:'เครื่องดื่ม',
+      price:'฿168 / ลัง', cost:'฿132 / ลัง', unit:'ลัง', min:'50 ลัง',
+      onhand:'240 ลัง', reserved:'40 ลัง', avail:'200 ลัง', val:'฿31,680',
+      loc:'WH / Zone A / A-01', locCap:'200 / 300 ลัง (67%)',
+      status:'success', statusLabel:'ปกติ', fifoKey:'singha',
+      moves:[
+        { date:'24 พ.ค. 2569', type:'รับเข้า', qty:'+100 ลัง', ref:'PO-2569-045', color:'#10B981' },
+        { date:'21 พ.ค. 2569', type:'จ่ายออก', qty:'−60 ลัง', ref:'SO-2569-0124', color:'#EF4444' },
+        { date:'15 พ.ค. 2569', type:'จ่ายออก', qty:'−40 ลัง', ref:'SO-2569-0118', color:'#EF4444' },
+      ]
+    },
+    'prd-002': {
+      icon:'🫙', name:'น้ำมันพืชกุ๊ก 1L', sku:'PRD-002', cat:'น้ำมันพืช',
+      price:'฿550 / กล่อง', cost:'฿430 / กล่อง', unit:'กล่อง', min:'30 กล่อง',
+      onhand:'18 กล่อง', reserved:'5 กล่อง', avail:'13 กล่อง', val:'฿7,740',
+      loc:'WH / Zone B / B-01', locCap:'18 / 60 กล่อง (30%)',
+      status:'warning', statusLabel:'ใกล้หมด', fifoKey:'oil',
+      moves:[
+        { date:'20 พ.ค. 2569', type:'จ่ายออก', qty:'−12 กล่อง', ref:'SO-2569-0120', color:'#EF4444' },
+        { date:'5 เม.ย. 2569', type:'รับเข้า', qty:'+50 กล่อง', ref:'PO-2569-028', color:'#10B981' },
+      ]
+    },
+    'prd-003': {
+      icon:'🌾', name:'ข้าวสารหอมมะลิ 5 กก.', sku:'PRD-003', cat:'ข้าวสาร',
+      price:'฿210 / ถุง', cost:'฿148 / ถุง', unit:'ถุง', min:'100 ถุง',
+      onhand:'320 ถุง', reserved:'60 ถุง', avail:'260 ถุง', val:'฿47,360',
+      loc:'WH / Zone B / B-02', locCap:'320 / 500 ถุง (64%)',
+      status:'success', statusLabel:'ปกติ', fifoKey:'rice',
+      moves:[
+        { date:'20 พ.ค. 2569', type:'รับเข้า', qty:'+200 ถุง', ref:'PO-2569-043', color:'#10B981' },
+        { date:'18 พ.ค. 2569', type:'จ่ายออก', qty:'−80 ถุง', ref:'SO-2569-0122', color:'#EF4444' },
+        { date:'15 พ.ค. 2569', type:'รับเข้า', qty:'+200 ถุง', ref:'PO-2569-041', color:'#10B981' },
+      ]
+    },
+    'prd-004': {
+      icon:'🥛', name:'โอวัลตินผง 400g', sku:'PRD-004', cat:'เครื่องดื่ม',
+      price:'฿980 / ลัง', cost:'฿750 / ลัง', unit:'ลัง', min:'20 ลัง',
+      onhand:'0 ลัง', reserved:'0 ลัง', avail:'0 ลัง', val:'฿0',
+      loc:'WH / Zone A / A-02', locCap:'0 / 100 ลัง (ว่าง)',
+      status:'danger', statusLabel:'สินค้าหมด', fifoKey:'ovaltine',
+      moves:[
+        { date:'10 มี.ค. 2569', type:'จ่ายออก', qty:'−30 ลัง', ref:'SO-2569-0098', color:'#EF4444' },
+        { date:'1 ก.พ. 2569', type:'รับเข้า', qty:'+30 ลัง', ref:'PO-2569-021', color:'#10B981' },
+      ]
+    },
+    'prd-005': {
+      icon:'🥚', name:'ไข่ไก่เบอร์ 2 (30 ฟอง)', sku:'PRD-005', cat:'ไข่ไก่',
+      price:'฿145 / แผง', cost:'฿108 / แผง', unit:'แผง', min:'30 แผง',
+      onhand:'85 แผง', reserved:'10 แผง', avail:'75 แผง', val:'฿9,180',
+      loc:'WH / Zone C / C-01', locCap:'85 / 150 แผง (57%)',
+      status:'success', statusLabel:'ปกติ', fifoKey:'egg',
+      moves:[
+        { date:'23 พ.ค. 2569', type:'จ่ายออก', qty:'−15 แผง', ref:'SO-2569-0127', color:'#EF4444' },
+        { date:'20 พ.ค. 2569', type:'รับเข้า', qty:'+100 แผง', ref:'PO-2569-041', color:'#10B981' },
+      ]
+    },
+  };
+
+  let _currentDrawerKey = null;
+
+  function openDrawer(id) {
+    const p = productData[id];
+    if (!p) return;
+    _currentDrawerKey = p.fifoKey;
+
+    document.getElementById('d-icon').textContent = p.icon;
+    document.getElementById('d-name').textContent = p.name;
+    document.getElementById('d-sku-cat').textContent = p.sku + ' · ' + p.cat;
+
+    const badge = document.getElementById('d-status-badge');
+    badge.textContent = p.statusLabel;
+    badge.className = 'badge badge-' + p.status;
+
+    document.getElementById('d-onhand').textContent = p.onhand;
+    document.getElementById('d-avail').textContent = p.avail;
+    document.getElementById('d-price').textContent = p.price;
+    document.getElementById('d-val').textContent = p.val;
+
+    document.getElementById('d-sku2').textContent = p.sku;
+    document.getElementById('d-cat2').textContent = p.cat;
+    document.getElementById('d-cost').textContent = p.cost;
+    document.getElementById('d-unit').textContent = p.unit;
+    document.getElementById('d-min').textContent = p.min;
+    document.getElementById('d-reserved').textContent = p.reserved;
+
+    // Location
+    document.getElementById('d-loc').textContent = p.loc || '—';
+    document.getElementById('d-loc-cap').textContent = p.locCap || '—';
+    const pctMatch = p.locCap ? p.locCap.match(/(\d+)%/) : null;
+    const pct = pctMatch ? parseInt(pctMatch[1]) : 0;
+    document.getElementById('d-loc-bar').style.width = pct + '%';
+    document.getElementById('d-loc-bar').style.background = pct < 35 ? '#F59E0B' : '#6366F1';
+
+    // Lots summary from fifoData
+    const fd = fifoData[p.fifoKey];
+    const activeLots = fd ? fd.lots_data.filter(l => l.status !== 'depleted') : [];
+    document.getElementById('d-lot-count').textContent = activeLots.length + ' ล็อต →';
+
+    const lotsEl = document.getElementById('d-lots');
+    lotsEl.innerHTML = '';
+    activeLots.forEach((lot, i) => {
+      const isFirst = i === 0;
+      const pct = Math.round((lot.remain / lot.recv) * 100);
+      const barColor = lot.status === 'expiring' ? '#F59E0B' : '#10B981';
+      const tagHtml = isFirst
+        ? `<span style="background:#6366F1;color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px">จ่ายก่อน</span>`
+        : lot.status === 'expiring'
+        ? `<span style="background:#FEF3C7;color:#D97706;font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px">ใกล้หมดอายุ</span>`
+        : `<span style="color:#9CA3AF;font-size:10px">ลำดับ ${i+1}</span>`;
+      lotsEl.innerHTML += `
+        <div style="background:#F9FAFB;border-radius:8px;padding:10px 12px;margin-bottom:8px;border:1px solid ${isFirst?'#6366F1':'#F3F4F6'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:12px;font-weight:600">${lot.id}</span>${tagHtml}
+          </div>
+          <div style="display:flex;gap:12px;font-size:11px;color:#6B7280;margin-bottom:6px">
+            <span>รับเข้า: ${lot.in}</span><span>หมดอายุ: <span style="color:${lot.status==='expiring'?'#D97706':'#1F2937'}">${lot.exp}</span></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span style="font-size:12px;font-weight:600">${lot.remain} ${fd.unit} คงเหลือ</span>
+            <span style="font-size:11px;color:#6B7280">฿${lot.cost}/${fd.unit}</span>
+          </div>
+          <div style="height:4px;background:#E5E7EB;border-radius:999px;overflow:hidden">
+            <div style="height:4px;background:${barColor};width:${pct}%;border-radius:999px"></div>
+          </div>
+        </div>`;
+    });
+
+    // Recent moves
+    const movesEl = document.getElementById('d-moves');
+    movesEl.innerHTML = '';
+    p.moves.forEach(m => {
+      movesEl.innerHTML += `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F3F4F6">
+          <div style="width:6px;height:6px;border-radius:50%;background:${m.color};flex-shrink:0"></div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:600;color:${m.color}">${m.qty}</div>
+            <div style="font-size:10px;color:#9CA3AF">${m.date} · ${m.type} · <span style="color:#6366F1">${m.ref}</span></div>
+          </div>
+        </div>`;
+    });
+
+    document.getElementById('drawer-overlay').classList.add('open');
+    document.getElementById('product-drawer').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawer-overlay').classList.remove('open');
+    document.getElementById('product-drawer').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function goToFifo() {
+    closeDrawer();
+    // Navigate to inventory screen then FIFO subtab
+    const invNav = [...document.querySelectorAll('.nav-item')].find(el => el.getAttribute('onclick') && el.getAttribute('onclick').includes("'inventory'"));
+    if (invNav) invNav.click();
+    setTimeout(() => {
+      const subtabs = document.querySelectorAll('.subtab');
+      const fifoTab = [...subtabs].find(el => el.getAttribute('onclick') && el.getAttribute('onclick').includes('stock-fifo'));
+      if (fifoTab) setSubtab(fifoTab, 'stock-fifo');
+      if (_currentDrawerKey) {
+        renderFifo(_currentDrawerKey);
+        const sel = document.getElementById('fifo-product-select');
+        if (sel) sel.value = _currentDrawerKey;
+      }
+    }, 50);
+  }
+</script>
+</body>
+</html>
