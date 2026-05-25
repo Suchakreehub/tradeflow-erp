@@ -109,6 +109,59 @@ Hard-coded Thai   → i18n-ready (th/en) ถ้า scope ต้องการ
 
 ---
 
+## 7. Git Workflow
+
+### Conventional Commits
+
+```
+<type>(<scope>): <description>
+```
+
+| Type | ใช้เมื่อ |
+|---|---|
+| `feat` | เพิ่ม feature ใหม่ |
+| `fix` | แก้ bug |
+| `refactor` | restructure โค้ดโดยไม่เปลี่ยน behavior |
+| `style` | แก้ formatting, spacing (ไม่ใช่ CSS) |
+| `chore` | งานสนับสนุน เช่น อัพ dependency, config |
+| `docs` | เพิ่ม/แก้ documentation |
+
+ตัวอย่างที่ใช้ในโปรเจกต์นี้:
+```
+feat(inventory): add FIFO lot tracking with expiry warnings
+fix(drawer): stop propagation on action button click
+refactor(crm): extract kanban card into component
+docs(readme): add screenshot and feature list
+```
+
+---
+
+### Branch Strategy ตาม Phase
+
+```
+master            ← stable / deployable เสมอ
+└── dev           ← integration branch
+    ├── feature/mockup-crm
+    ├── feature/mockup-inventory
+    └── feature/nextjs-auth-setup    (phase 2)
+```
+
+- ทำบน `feature/xxx` → PR → `dev` → ทดสอบ → PR → `master`
+- ห้าม commit ตรงบน `master`
+- ก่อนแตก branch ใหม่ทุกครั้ง `git pull origin dev` ก่อนเสมอ
+
+---
+
+### 1 Commit = 1 ความคิด
+
+| ❌ ไม่ดี | ✅ ดี |
+|---|---|
+| `update stuff` | `feat(purchase): add PO creation form with vendor select` |
+| commit ทุกครั้งที่บันทึกไฟล์ | commit เมื่อ feature/fix นั้นสมบูรณ์ |
+| commit ยักษ์ 5 feature รวมกัน | แยก commit ต่อ feature |
+
+---
+
 ## Checklist ก่อน mockup หน้าใหม่
 
 - [ ] รู้ว่า user ต้องการ "ทำอะไร" ในหน้านี้ (jobs-to-be-done)
